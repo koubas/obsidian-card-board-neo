@@ -23,5 +23,11 @@ export function testServices(): Services {
             dataview: () => defaultDataview,
             process: vi.fn<NoteWriter['process']>().mockResolvedValue(null),
         },
+        notes: {
+            paths: () => [],
+            read: () => Promise.resolve(null),
+            options: () => ({}),
+        },
+        redraw: vi.fn(),
     };
 }

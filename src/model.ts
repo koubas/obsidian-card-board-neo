@@ -4,6 +4,7 @@ import { defaultSettings, type GlobalSettings, type Settings } from './settings'
 import { type ChangeError, changeSettings, type SettingsChange } from './settings-change';
 import type { DecodeError } from './settings-file';
 import type { TaskWriteError } from './task-effects';
+import { emptyIndex, type IndexCommand, type IndexMsg, type TaskIndex, updateIndex } from './task-index';
 
 export type StorageError = {
     _tag: 'ReadSettingsError' | 'BackupError' | 'WriteSettingsError';
@@ -19,13 +20,16 @@ export interface Model {
     settings: Settings;
     storage: 'initial' | 'loading' | 'ready' | 'saving' | 'blocked';
     pendingEdits: readonly Target[];
+    index: TaskIndex;
 }
 
 export function initialModel(): Model {
-    return { settings: defaultSettings(), storage: 'initial', pendingEdits: [] };
+    return { settings: defaultSettings(), storage: 'initial', pendingEdits: [], index: emptyIndex() };
 }
 
 export type Msg =
+    | IndexMsg
+    | { type: 'Unloaded' }
     | { type: 'SettingsRequested' }
     | { type: 'SettingsLoaded'; settings: Settings }
     | { type: 'SettingsLoadFailed'; error: StorageError | DecodeError }
@@ -37,6 +41,7 @@ export type Msg =
     | { type: 'TaskSaveFailed'; target: Target; error: TaskWriteError };
 
 export type Command =
+    | IndexCommand
     | { type: 'LoadSettings' }
     | { type: 'SaveSettings'; settings: Settings; backup?: Settings }
     | { type: 'WriteTask'; target: Target; task: Task; edit: Edit; settings: GlobalSettings }
@@ -48,8 +53,15 @@ export function isPending(model: Model, path: string, line: number): boolean {
     return model.pendingEdits.some((item) => item.path === path && item.line === line);
 }
 
+function updateNotes(model: Model, msg: IndexMsg): Transition {
+    const [index, ...commands] = updateIndex(model.index, msg, model.settings.globalSettings);
+    return [index === model.index ? model : { ...model, index }, ...commands];
+}
+
 export function update(model: Model, msg: Msg): Transition {
     switch (msg.type) {
+        case 'Unloaded':
+            return [initialModel()];
         case 'SettingsRequested':
             return [{ ...model, storage: 'loading' }, { type: 'LoadSettings' }];
         case 'SettingsLoadFailed':
@@ -81,8 +93,18 @@ export function update(model: Model, msg: Msg): Transition {
             ];
         }
         case 'SettingsSaved':
-        case 'SettingsLoaded':
-            return [{ ...model, storage: 'ready', settings: msg.settings }];
+        case 'SettingsLoaded': {
+            const before = model.settings.globalSettings;
+            const after = msg.settings.globalSettings;
+            const next: Model = { ...model, storage: 'ready', settings: msg.settings };
+            const rescan =
+                before.ignoreFileNameDates !== after.ignoreFileNameDates ||
+                JSON.stringify(before.filters) !== JSON.stringify(after.filters);
+            if (rescan && model.index.scan.type !== 'idle') {
+                return updateNotes(next, { type: 'ScanRequested', force: true });
+            }
+            return [next];
+        }
         case 'SettingsSaveFailed':
             return [
                 { ...model, storage: 'ready' },
@@ -111,8 +133,11 @@ export function update(model: Model, msg: Msg): Transition {
             const pendingEdits = model.pendingEdits.filter(
                 (item) => item.path !== path || item.line !== line,
             );
-            const next = { ...model, pendingEdits };
-            return msg.type === 'TaskSaved' ? [next] : [next, { type: 'Reject', error: msg.error }];
+            const result = updateNotes({ ...model, pendingEdits }, { type: 'FileChanged', path });
+            if (msg.type === 'TaskSaveFailed') result.push({ type: 'Reject', error: msg.error });
+            return result;
         }
+        default:
+            return updateNotes(model, msg);
     }
 }

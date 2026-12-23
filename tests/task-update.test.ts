@@ -1,4 +1,3 @@
-import * as Effect from 'effect/Effect';
 import { assert, expect, test, vi } from 'vitest';
 import { staleTask } from '../src/edits';
 import { parseTasks } from '../src/markdown';
@@ -42,13 +41,37 @@ test('a second click during a slow write cannot toggle the same line twice', asy
         return text;
     });
     const app = createRuntime(services);
-    const first = Effect.runPromise(app.dispatch(click()));
-    await expect(Effect.runPromise(app.dispatch(click()))).rejects.toMatchObject({ _tag: 'EditInProgress' });
+    const first = app.dispatch(click());
+    await expect(app.dispatch(click())).rejects.toMatchObject({ _tag: 'EditInProgress' });
     expect(services.writer.process).toHaveBeenCalledOnce();
     gate.resolve();
     await first;
     expect(text).toMatch(/^# Work\r\n- \[x\] Ship 📅 2026-03-26 @completed\([^)]+\) \^ship\r\nNext line$/);
     expect(app.model.pendingEdits).toEqual([]);
+});
+
+test('a process callback queued by the host cannot edit the note after unload', async () => {
+    const services = testServices();
+    const gate = deferred<void>();
+    let text = original;
+    let queued: Promise<string> | undefined;
+    services.writer.process = (_path, transform) => {
+        queued = gate.promise.then(() => {
+            text = transform(text);
+            return text;
+        });
+        return queued;
+    };
+    const app = createRuntime(services);
+    const outcome = app.dispatch(click()).then(
+        () => 'saved',
+        () => 'cancelled',
+    );
+    await app.dispose();
+    expect(await outcome).toBe('cancelled');
+    gate.resolve();
+    await expect(queued).rejects.toBeDefined();
+    expect(text).toBe(original);
 });
 
 test('stale, missing, and unwritable notes are distinct errors; a retry uses the current note', async () => {
@@ -65,11 +88,11 @@ test('stale, missing, and unwritable notes are distinct errors; a retry uses the
         .mockImplementation(edit);
     const app = createRuntime(services);
     for (const _tag of ['StaleTask', 'MissingNote', 'TaskWriteError']) {
-        await expect(Effect.runPromise(app.dispatch(click()))).rejects.toMatchObject({ _tag });
+        await expect(app.dispatch(click())).rejects.toMatchObject({ _tag });
         expect(text).toBe(original.replace('Ship', 'Review'));
         expect(app.model.pendingEdits).toEqual([]);
     }
     text = original;
-    await Effect.runPromise(app.dispatch(click()));
+    await app.dispatch(click());
     expect(text).toContain('- [x] Ship');
 });

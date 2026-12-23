@@ -1,4 +1,3 @@
-import * as Effect from 'effect/Effect';
 import { assert, describe, expect, test, vi } from 'vitest';
 import { initialModel, type Msg, update } from '../src/model';
 import { createRuntime } from '../src/runtime';
@@ -67,9 +66,9 @@ describe('settings commands', () => {
         const gate = deferred<void>();
         disk.mockReturnValueOnce(gate.promise);
         const app = createRuntime(services);
-        await Effect.runPromise(app.dispatch(load));
-        const first = Effect.runPromise(app.dispatch(create('one')));
-        const second = Effect.runPromise(app.dispatch(create('two')));
+        await app.dispatch(load);
+        const first = app.dispatch(create('one'));
+        const second = app.dispatch(create('two'));
         expect(disk).toHaveBeenCalledTimes(1);
         expect(app.model.settings.boardConfigs).toHaveLength(0);
         gate.resolve();
@@ -84,7 +83,7 @@ describe('settings commands', () => {
         const disk = vi.mocked(services.settings.save);
         disk.mockRejectedValueOnce(new Error('disk full'));
         const app = createRuntime(services);
-        const send = (msg: Msg) => Effect.runPromise(app.dispatch(msg));
+        const send = app.dispatch;
         await send(load);
         const first = send(create('one'));
         const second = send(create('two'));
@@ -98,7 +97,7 @@ describe('settings commands', () => {
     test('two quick collapse clicks each toggle the last saved value', async () => {
         const services = testServices();
         const app = createRuntime(services);
-        const send = (msg: Msg) => Effect.runPromise(app.dispatch(msg));
+        const send = app.dispatch;
         await send(load);
         await send(create('work'));
         const toggle = request({ type: 'ToggleColumn', boardId: 'work', index: 1, name: 'Today' });
@@ -116,8 +115,8 @@ describe('settings commands', () => {
         vi.mocked(services.settings.load).mockResolvedValue({ version: '0.1.0', data: { boardConfigs: [] } });
         vi.mocked(services.settings.backup).mockRejectedValue(new Error('read only'));
         const app = createRuntime(services);
-        await expect(Effect.runPromise(app.dispatch(load))).rejects.toMatchObject({ _tag: 'BackupError' });
-        await expect(Effect.runPromise(app.dispatch(create('unsafe')))).rejects.toMatchObject({
+        await expect(app.dispatch(load)).rejects.toMatchObject({ _tag: 'BackupError' });
+        await expect(app.dispatch(create('unsafe'))).rejects.toMatchObject({
             _tag: 'SettingsConflict',
         });
         expect(services.settings.save).not.toHaveBeenCalled();
@@ -126,7 +125,7 @@ describe('settings commands', () => {
     test('blocks overwrites after an unreadable or unsupported external change until a valid reload', async () => {
         const services = testServices();
         const app = createRuntime(services);
-        const send = (msg: Msg) => Effect.runPromise(app.dispatch(msg));
+        const send = app.dispatch;
         await send(load);
         await send(create('safe'));
         vi.mocked(services.settings.load)
@@ -148,7 +147,7 @@ describe('settings commands', () => {
         const legacy = { version: '0.1.0', data: { boardConfigs: [] } };
         vi.mocked(services.settings.load).mockResolvedValueOnce(legacy);
         const app = createRuntime(services);
-        const send = (msg: Msg) => Effect.runPromise(app.dispatch(msg));
+        const send = app.dispatch;
         await send(load);
         expect(services.settings.backup).toHaveBeenCalledWith(legacy);
         expect(services.settings.save).not.toHaveBeenCalled();
