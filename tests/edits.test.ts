@@ -1,0 +1,167 @@
+import { assert, describe, expect, test } from 'vitest';
+import { completionMarker, type Edit, editMarkdown } from '../src/edits';
+import { parseTasks, type Task } from '../src/markdown';
+import { type CompletionFormat, defaultSettings, type GlobalSettings } from '../src/settings';
+import { defaultDataview } from '../src/task-line';
+
+const now = new Date('2026-03-24T11:35:12Z');
+const settings = { ...defaultSettings().globalSettings, taskCompletionInLocalTime: false };
+
+function apply(
+    markdown: string,
+    snapshot: Task | undefined,
+    edit: Edit,
+    config: GlobalSettings,
+    dataview = defaultDataview,
+) {
+    assert(snapshot);
+    const result = editMarkdown(markdown, snapshot, edit, config, now, dataview);
+    assert(result.ok);
+    return result.markdown;
+}
+
+describe('checkbox updates', () => {
+    test.each<[CompletionFormat, string]>([
+        ['ObsidianCardBoard', ' @completed(2026-03-24T11:35:12Z)'],
+        ['ObsidianTasks', ' ✅ 2026-03-24'],
+        ['ObsidianDataview', ' [completion:: 2026-03-24]'],
+        ['NoCompletion', ''],
+    ])('completes and reopens without losing other text (%s)', (format, suffix) => {
+        const config = { ...settings, taskCompletionFormat: format };
+        const content = '# Plan\r\n+ [ ] Finish  **now** #tag @due(2026-03-25) ^anchor-2  \r\n\nLast';
+        const [task] = parseTasks('A.md', content);
+        const change = { type: 'toggle', line: 1 } as const;
+        const done = apply(content, task, change, config);
+        expect(done).toBe(
+            `# Plan\r\n+ [x] Finish  **now** #tag @due(2026-03-25)${suffix} ^anchor-2  \r\n\nLast`,
+        );
+        expect(apply(done, parseTasks('A.md', done)[0], change, config)).toBe(content);
+    });
+
+    test('follows Dataview completion preferences', () => {
+        const config = { ...settings, taskCompletionFormat: 'ObsidianDataview' } as const;
+        const custom = { ...defaultDataview, field: 'finished' };
+        expect(completionMarker(now, config, custom)).toBe('[finished:: 2026-03-24]');
+        expect(completionMarker(now, config, { ...custom, emoji: true })).toBe('✅ 2026-03-24');
+        expect(completionMarker(now, config, { ...custom, tracking: false })).toBe('');
+    });
+
+    test('removes all recognized completion markers, leaving due dates and code untouched', () => {
+        const raw =
+            '* [X] Finish `✅ 2026-03-01` @completed(2026-03-10) ✅ 2026-03-11 [done:: 2026-03-12] 📅 2026-04-02';
+        const [task] = parseTasks('A.md', raw, { completionField: 'done' });
+        expect(
+            apply(raw, task, { type: 'toggle', line: 0 }, settings, {
+                ...defaultDataview,
+                field: 'done',
+            }),
+        ).toBe('* [ ] Finish `✅ 2026-03-01` 📅 2026-04-02');
+    });
+
+    test('checks the parent exactly when the last subtask completes with autocomplete enabled', () => {
+        const raw = '- [ ] Main @autocomplete(true)\r\n  + [ ] One\r\n\t* [ ] Two ^abc';
+        const [task] = parseTasks('A.md', raw);
+        const config = { ...settings, taskCompletionFormat: 'ObsidianTasks' } as const;
+        const first = apply(raw, task, { type: 'toggle', line: 1 }, config);
+        expect(first).toBe(raw.replace('+ [ ] One', '+ [x] One ✅ 2026-03-24'));
+        const last = apply(first, task, { type: 'toggle', line: 2 }, config);
+        expect(last).toBe(
+            '- [x] Main @autocomplete(true) ✅ 2026-03-24\r\n  + [x] One ✅ 2026-03-24\r\n\t* [x] Two ✅ 2026-03-24 ^abc',
+        );
+        const again = apply(last, parseTasks('A.md', last)[0], { type: 'toggle', line: 2 }, config);
+        expect(again).toBe(last.replace('* [x] Two ✅ 2026-03-24', '* [ ] Two'));
+    });
+
+    test('does not auto-complete a parent if another subtask was added in the meantime', () => {
+        const raw = '- [ ] Main @autocomplete(true)\n  - [ ] One';
+        const result = apply(
+            `${raw}\n  - [ ] Two`,
+            parseTasks('A.md', raw)[0],
+            { type: 'toggle', line: 1 },
+            settings,
+        );
+        expect(result).toMatch(/^- \[ \] Main/);
+    });
+});
+
+describe('due date updates', () => {
+    test.each<[CompletionFormat, string]>([
+        ['ObsidianCardBoard', '@due(2026-04-01)'],
+        ['ObsidianTasks', '📅 2026-04-01'],
+        ['ObsidianDataview', '[due:: 2026-04-01]'],
+        ['NoCompletion', '@due(2026-04-01)'],
+    ])('replaces mixed due markers using %s', (format, expected) => {
+        const raw = '- [ ] Task 📅 2025-01-02 [due:: 2025-01-04] @due(none) @due(2025-01-03) ^test';
+        const [task] = parseTasks('A.md', raw);
+        const result = apply(
+            raw,
+            task,
+            { type: 'due', date: '2026-04-01' },
+            { ...settings, taskCompletionFormat: format },
+        );
+        expect(result).toBe(`- [ ] Task ${expected} ^test`);
+    });
+
+    test('clears inline dates and suppresses inherited dates only on daily notes', () => {
+        const raw = '- [ ] Task [due:: 2026-04-03] #work';
+        const clear = { type: 'due', date: null } as const;
+        const daily = parseTasks('2026-03-25.md', raw, { fileDate: '2026-03-25' })[0];
+        expect(apply(raw, daily, clear, settings)).toBe('- [ ] Task #work @due(none)');
+        expect(apply(raw, parseTasks('A.md', raw)[0], clear, settings)).toBe('- [ ] Task #work');
+    });
+
+    test('rejects invalid dates', () => {
+        const raw = '- [ ] Task';
+        const [task] = parseTasks('A.md', raw);
+        assert(task);
+        expect(editMarkdown(raw, task, { type: 'due', date: '2025-02-29' }, settings, now)).toMatchObject({
+            ok: false,
+            error: { _tag: 'InvalidDueDate' },
+        });
+    });
+});
+
+describe('safe editing', () => {
+    test('preserves malformed markers and date-like Markdown links during a date change', () => {
+        const raw =
+            '- [ ] Check @due(not-2026-03-26) [due:: 2026-03-27](https://example.net/2026-03-27) @due(2026-03-28)';
+        const [task] = parseTasks('A.md', raw);
+        assert(task);
+        const result = apply(raw, task, { type: 'due', date: null }, settings);
+        expect(result).toBe(raw.slice(0, raw.lastIndexOf(' @due')));
+        expect(task.title).toBe(result.slice(6));
+    });
+
+    test('soft deletion wraps just the parent line', () => {
+        const raw = '- [ ] Parent\n  - [ ] One\n- [ ] Next';
+        const updated = apply(raw, parseTasks('A.md', raw)[0], { type: 'delete' }, settings);
+        expect(updated).toBe('<del>- [ ] Parent</del>\n  - [ ] One\n- [ ] Next');
+        expect(parseTasks('A.md', updated).map((t) => t.title)).toEqual(['Next']);
+    });
+
+    test.each(['- [ ] Changed', '- [ ] Task with new words', '\n- [ ] Task', ''])(
+        'rejects stale cards (%j)',
+        (actual) => {
+            const [snapshot] = parseTasks('A.md', '- [ ] Task');
+            assert(snapshot);
+            expect(editMarkdown(actual, snapshot, { type: 'delete' }, settings, now)).toMatchObject({
+                ok: false,
+                error: { _tag: 'StaleTask' },
+            });
+        },
+    );
+
+    test('rejects a stale subtask or a line no longer in the parent', () => {
+        const raw = '- [ ] Parent\n  - [ ] Child';
+        const [snapshot] = parseTasks('A.md', raw);
+        assert(snapshot);
+        for (const changed of [raw.replace('Child', 'Updated'), raw.replace('  -', '-')]) {
+            expect(editMarkdown(changed, snapshot, { type: 'toggle', line: 1 }, settings, now)).toMatchObject(
+                {
+                    ok: false,
+                    error: { _tag: 'StaleTask' },
+                },
+            );
+        }
+    });
+});

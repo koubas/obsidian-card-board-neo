@@ -1,6 +1,8 @@
 import { vi } from 'vitest';
 import type { Services } from '../src/runtime';
 import type { SettingsStore } from '../src/settings-effects';
+import type { NoteWriter } from '../src/task-effects';
+import { defaultDataview } from '../src/task-line';
 
 export function deferred<T>() {
     let resolve!: (value: T) => void;
@@ -16,6 +18,10 @@ export function testServices(): Services {
             load: vi.fn<SettingsStore['load']>().mockResolvedValue(null),
             save: vi.fn<SettingsStore['save']>().mockResolvedValue(undefined),
             backup: vi.fn<SettingsStore['backup']>().mockResolvedValue(undefined),
+        },
+        writer: {
+            dataview: () => defaultDataview,
+            process: vi.fn<NoteWriter['process']>().mockResolvedValue(null),
         },
     };
 }
