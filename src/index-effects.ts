@@ -23,7 +23,9 @@ export function readNote(
         Effect.flatMap((markdown) =>
             Effect.try({
                 try: () =>
-                    markdown === null ? [] : parseTasks(path, markdown, source.options(path, settings)),
+                    markdown && /\[[ xX]\]/.test(markdown)
+                        ? parseTasks(path, markdown, source.options(path, settings))
+                        : [],
                 catch: failure,
             }),
         ),

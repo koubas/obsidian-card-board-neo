@@ -11,8 +11,9 @@ export type StorageError = {
     message: string;
     cause: unknown;
 };
+type ImportError = StorageError | DecodeError | { _tag: 'MissingSettings'; message: string };
 export type Failure =
-    ChangeError | StorageError | TaskWriteError | { _tag: 'EditInProgress'; message: string };
+    ChangeError | ImportError | TaskWriteError | { _tag: 'EditInProgress'; message: string };
 
 type Target = { path: string; line: number };
 
@@ -31,11 +32,16 @@ export type Msg =
     | IndexMsg
     | { type: 'Unloaded' }
     | { type: 'SettingsRequested' }
-    | { type: 'SettingsLoaded'; settings: Settings }
+    | { type: 'SettingsLoaded'; settings: Settings; backupPath?: string }
     | { type: 'SettingsLoadFailed'; error: StorageError | DecodeError }
     | { type: 'SettingsChangeRequested'; change: SettingsChange }
-    | { type: 'SettingsSaved'; settings: Settings }
+    | { type: 'SettingsSaved'; settings: Settings; backupPath?: string }
     | { type: 'SettingsSaveFailed'; error: StorageError }
+    | { type: 'ImportRequested' }
+    | { type: 'OriginalLoaded'; settings: Settings }
+    | { type: 'OriginalLoadFailed'; error: ImportError }
+    | { type: 'PathRenamed'; from: string; to: string; folder: boolean }
+    | { type: 'FolderDeleted' }
     | { type: 'TaskEditRequested'; task: Task; edit: Edit }
     | { type: 'TaskSaved'; target: Target }
     | { type: 'TaskSaveFailed'; target: Target; error: TaskWriteError };
@@ -44,6 +50,10 @@ export type Command =
     | IndexCommand
     | { type: 'LoadSettings' }
     | { type: 'SaveSettings'; settings: Settings; backup?: Settings }
+    | { type: 'ReadOriginal' }
+    | { type: 'ConfirmImport'; settings: Settings }
+    | { type: 'ShowBackup'; path: string }
+    | { type: 'RenameFilters'; from: string; to: string }
     | { type: 'WriteTask'; target: Target; task: Task; edit: Edit; settings: GlobalSettings }
     | { type: 'Reject'; error: Failure };
 
@@ -100,16 +110,41 @@ export function update(model: Model, msg: Msg): Transition {
             const rescan =
                 before.ignoreFileNameDates !== after.ignoreFileNameDates ||
                 JSON.stringify(before.filters) !== JSON.stringify(after.filters);
-            if (rescan && model.index.scan.type !== 'idle') {
-                return updateNotes(next, { type: 'ScanRequested', force: true });
-            }
-            return [next];
+            const result: Transition =
+                rescan && model.index.scan.type !== 'idle'
+                    ? updateNotes(next, { type: 'ScanRequested', force: true })
+                    : [next];
+            if (msg.backupPath) result.push({ type: 'ShowBackup', path: msg.backupPath });
+            return result;
         }
         case 'SettingsSaveFailed':
             return [
                 { ...model, storage: 'ready' },
                 { type: 'Reject', error: msg.error },
             ];
+        case 'ImportRequested':
+            return [model, { type: 'ReadOriginal' }];
+        case 'OriginalLoaded':
+            return [model, { type: 'ConfirmImport', settings: msg.settings }];
+        case 'OriginalLoadFailed':
+            return [model, { type: 'Reject', error: msg.error }];
+        case 'FolderDeleted':
+            return model.index.scan.type === 'idle'
+                ? [model]
+                : updateNotes(model, { type: 'ScanRequested', force: true });
+        case 'PathRenamed': {
+            const { from, to } = msg;
+            const rename: Command = { type: 'RenameFilters', from, to };
+            if (model.index.scan.type === 'idle') return [model, rename];
+            if (msg.folder) {
+                const result = updateNotes(model, { type: 'ScanRequested', force: true });
+                result.push(rename);
+                return result;
+            }
+            const [removed, ...remove] = updateNotes(model, { type: 'FileDeleted', path: from });
+            const [added, ...read] = updateNotes(removed, { type: 'FileChanged', path: to });
+            return [added, ...remove, ...read, rename];
+        }
         case 'TaskEditRequested': {
             const { task, edit } = msg;
             const target = { path: task.path, line: edit.type === 'toggle' ? edit.line : task.line };

@@ -60,6 +60,31 @@ describe('settings update', () => {
 });
 
 describe('settings commands', () => {
+    test('previews valid imports for confirmation without touching local settings on a failed read', async () => {
+        const services = testServices();
+        const app = createRuntime(services);
+        await app.dispatch(load);
+        await app.dispatch(create('keep'));
+        const original = vi.mocked(services.settings.original);
+        original
+            .mockResolvedValueOnce(null)
+            .mockResolvedValueOnce('not json')
+            .mockResolvedValueOnce('{"version":"1.0.0","data":{}}')
+            .mockResolvedValueOnce(JSON.stringify(encodeSettings(defaultSettings())));
+        const requestImport = () => app.dispatch({ type: 'ImportRequested' });
+        for (const _tag of ['MissingSettings', 'InvalidSettings', 'UnsupportedVersion']) {
+            await expect(requestImport()).rejects.toMatchObject({ _tag });
+        }
+        expect(services.confirmImport).not.toHaveBeenCalled();
+        await requestImport();
+        expect(services.confirmImport).toHaveBeenCalledExactlyOnceWith(defaultSettings());
+        expect(app.model.storage).toBe('ready');
+        expect(app.model.settings.boardConfigs[0]?.id).toBe('keep');
+        expect(services.settings.backup).not.toHaveBeenCalled();
+        expect(services.settings.save).toHaveBeenCalledOnce();
+        await app.dispose();
+    });
+
     test('calculates the second edit from the first confirmed write, even on a slow disk', async () => {
         const services = testServices();
         const disk = vi.mocked(services.settings.save);
@@ -149,7 +174,8 @@ describe('settings commands', () => {
         const app = createRuntime(services);
         const send = app.dispatch;
         await send(load);
-        expect(services.settings.backup).toHaveBeenCalledWith(legacy);
+        expect(services.settings.backup).toHaveBeenCalledWith(legacy, expect.any(Number));
+        expect(services.showBackup).toHaveBeenCalledWith('data.backup-123.json');
         expect(services.settings.save).not.toHaveBeenCalled();
         await send(create('original'));
         const before = app.model.settings;
@@ -159,7 +185,7 @@ describe('settings commands', () => {
         expect(services.settings.save).toHaveBeenCalledTimes(1);
         expect(app.model.settings).toBe(before);
         await send(replace);
-        expect(services.settings.backup).toHaveBeenLastCalledWith(encodeSettings(before));
+        expect(services.settings.backup).toHaveBeenLastCalledWith(encodeSettings(before), expect.any(Number));
         expect(services.settings.save).toHaveBeenLastCalledWith(encodeSettings(defaultSettings()));
         expect(app.model.settings).toEqual(defaultSettings());
     });

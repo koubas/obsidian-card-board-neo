@@ -2,11 +2,13 @@ import * as Effect from 'effect/Effect';
 import * as Exit from 'effect/Exit';
 import * as FiberHandle from 'effect/FiberHandle';
 import * as FiberSet from 'effect/FiberSet';
+import * as Result from 'effect/Result';
 import * as Scope from 'effect/Scope';
 import * as Semaphore from 'effect/Semaphore';
 import { type NoteSource, readNote, scanVault } from './index-effects';
 import { type Command, type Failure, initialModel, type Msg, update } from './model';
-import { loadSettings, saveSettings, type SettingsStore } from './settings-effects';
+import type { Settings } from './settings';
+import { loadSettings, readOriginal, saveSettings, type SettingsStore } from './settings-effects';
 import { type NoteWriter, writeTask } from './task-effects';
 
 export interface Services {
@@ -14,6 +16,8 @@ export interface Services {
     writer: NoteWriter;
     notes: NoteSource;
     redraw: () => void;
+    confirmImport: (settings: Settings) => void;
+    showBackup: (path: string) => void;
 }
 
 export function createRuntime(services: Services) {
@@ -29,7 +33,18 @@ export function createRuntime(services: Services) {
         const step = Effect.suspend(() => {
             const [next, ...commands] = update(model, msg);
             model = next;
-            return Effect.forEach(commands, execute, { discard: true });
+            if (commands.length === 0) return Effect.void;
+            if (commands.length === 1 && commands[0]) return execute(commands[0]);
+            // Commands from one transition are independent. In particular a failed
+            // filter rename must not cancel the refresh of the renamed note.
+            return Effect.forEach(commands, (command) => Effect.result(execute(command)), {
+                concurrency: 'unbounded',
+            }).pipe(
+                Effect.flatMap((results) => {
+                    const failed = results.find(Result.isFailure);
+                    return failed ? Effect.fail(failed.failure) : Effect.void;
+                }),
+            );
         });
         return msg.type === 'SettingsRequested' || msg.type === 'SettingsChangeRequested'
             ? writes.withPermit(step)
@@ -41,7 +56,7 @@ export function createRuntime(services: Services) {
             case 'LoadSettings':
                 return loadSettings(services.settings).pipe(
                     Effect.matchEffect({
-                        onSuccess: (settings) => dispatch({ type: 'SettingsLoaded', settings }),
+                        onSuccess: (result) => dispatch({ type: 'SettingsLoaded', ...result }),
                         onFailure: (error) => dispatch({ type: 'SettingsLoadFailed', error }),
                     }),
                 );
@@ -49,11 +64,27 @@ export function createRuntime(services: Services) {
                 const { settings, backup } = command;
                 return saveSettings(services.settings, settings, backup).pipe(
                     Effect.matchEffect({
-                        onSuccess: () => dispatch({ type: 'SettingsSaved', settings }),
+                        onSuccess: (backupPath) => dispatch({ type: 'SettingsSaved', settings, backupPath }),
                         onFailure: (error) => dispatch({ type: 'SettingsSaveFailed', error }),
                     }),
                 );
             }
+            case 'ReadOriginal':
+                return readOriginal(services.settings).pipe(
+                    Effect.matchEffect({
+                        onSuccess: (settings) => dispatch({ type: 'OriginalLoaded', settings }),
+                        onFailure: (error) => dispatch({ type: 'OriginalLoadFailed', error }),
+                    }),
+                );
+            case 'ConfirmImport':
+                return Effect.sync(() => services.confirmImport(command.settings));
+            case 'ShowBackup':
+                return Effect.sync(() => services.showBackup(command.path));
+            case 'RenameFilters':
+                return dispatch({
+                    type: 'SettingsChangeRequested',
+                    change: { type: 'RenamePath', from: command.from, to: command.to },
+                });
             case 'WriteTask': {
                 const { target, task, edit, settings } = command;
                 return writeTask(services.writer, task, edit, settings).pipe(

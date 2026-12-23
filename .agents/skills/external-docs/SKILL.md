@@ -5,7 +5,10 @@ description: |-
     Documented tech:
     - Biome
     - CardBoard (Elm)
+    - Daily Notes and Periodic Notes
+    - Dataview
     - Effect
+    - Moment
     - Obsidian
     - OpenCode
     - TypeScript
@@ -42,7 +45,10 @@ Entry format:
 
 - [Biome](./reference-biome.md)
 - [CardBoard (Elm)](./reference-cardboard.md)
+- [Daily Notes and Periodic Notes](./reference-daily-notes.md)
+- [Dataview](./reference-dataview.md)
 - [Effect](./reference-effect.md)
+- [Moment](./reference-moment.md)
 - [Obsidian](./reference-obsidian.md)
 - [OpenCode](./reference-opencode.md)
 - [TypeScript](./reference-typescript.md)

@@ -17,7 +17,8 @@ export function testServices(): Services {
         settings: {
             load: vi.fn<SettingsStore['load']>().mockResolvedValue(null),
             save: vi.fn<SettingsStore['save']>().mockResolvedValue(undefined),
-            backup: vi.fn<SettingsStore['backup']>().mockResolvedValue(undefined),
+            backup: vi.fn<SettingsStore['backup']>().mockResolvedValue('data.backup-123.json'),
+            original: vi.fn<SettingsStore['original']>().mockResolvedValue(null),
         },
         writer: {
             dataview: () => defaultDataview,
@@ -29,5 +30,7 @@ export function testServices(): Services {
             options: () => ({}),
         },
         redraw: vi.fn(),
+        confirmImport: vi.fn(),
+        showBackup: vi.fn(),
     };
 }

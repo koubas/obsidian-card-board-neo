@@ -77,6 +77,41 @@ test('a late read cannot overwrite a more recent edit or undo deletion', async (
     expect(titles()).toEqual(['One']);
 });
 
+test('skips irrelevant notes and avoids redrawing for unrelated text outside the card', async () => {
+    const { services, contents, scan, change, titles } = await setup();
+    services.notes.options = vi.fn(() => ({}));
+    for (let i = 0; i < 300; i++) contents.set(`Notes/${i}.md`, i % 2 ? `- [ ] Task ${i}` : 'No tasks');
+    await scan();
+    expect(titles()).toHaveLength(151);
+    expect(services.notes.options).toHaveBeenCalledTimes(151);
+    vi.mocked(services.redraw).mockClear();
+    contents.set('A.md', '- [ ] One\n\nSome new text');
+    await change('A.md');
+    expect(services.redraw).not.toHaveBeenCalled();
+    contents.set('A.md', 'New heading\n- [ ] One');
+    await change('A.md');
+    expect(services.redraw).toHaveBeenCalledOnce();
+});
+
+test('a rename moves filters and refreshes the new file even when saving the next rename fails', async () => {
+    const { app, services, scan, contents, titles } = await setup();
+    await scan();
+    contents.delete('B.md');
+    contents.set('Moved.md', '- [ ] Moved');
+    await app.dispatch({ type: 'PathRenamed', from: 'B.md', to: 'Moved.md', folder: false });
+    await app.waitForScan();
+    expect(app.model.settings.globalSettings.filters[0]?.data).toBe('Moved.md');
+    expect(titles()).toEqual(['One']);
+    vi.mocked(services.settings.save).mockRejectedValueOnce(new Error('disk full'));
+    contents.delete('Moved.md');
+    contents.set('New.md', '- [ ] New');
+    await expect(
+        app.dispatch({ type: 'PathRenamed', from: 'Moved.md', to: 'New.md', folder: false }),
+    ).rejects.toMatchObject({ _tag: 'WriteSettingsError' });
+    expect(app.model.settings.globalSettings.filters[0]?.data).toBe('Moved.md');
+    expect(titles()).toEqual(['One', 'New']);
+});
+
 test('a full scan preserves events that arrive while it is reading the vault', async () => {
     const { app, read, contents, change, remove, titles } = await setup();
     contents.set('D.md', '- [ ] Delete');

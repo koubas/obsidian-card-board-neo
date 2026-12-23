@@ -58,8 +58,13 @@ function finishRead(index: TaskIndex, result: NoteResult): Transition {
     const pending = new Map(index.pending);
     pending.delete(path);
     const tasks = result.type === 'NoteRead' ? result.tasks : [];
-    if (!tasks.length && !index.files.has(path) && !index.errors.has(path) && result.type === 'NoteRead') {
-        return [{ ...index, pending }];
+    if (result.type === 'NoteRead' && !index.errors.has(path)) {
+        // An unrelated save, or the second notification of our own edit, must
+        // not rebuild the DOM and steal focus from the board.
+        const previous = index.files.get(path);
+        if (previous ? JSON.stringify(previous) === JSON.stringify(tasks) : !tasks.length) {
+            return [{ ...index, pending }];
+        }
     }
     const files = new Map(index.files);
     const errors = new Map(index.errors);
