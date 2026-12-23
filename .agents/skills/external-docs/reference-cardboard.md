@@ -1,0 +1,8 @@
+# CardBoard (Elm)
+
+The port targets CardBoard 0.7.9, revision `fe34e81`.
+
+- [Main: messages and update](https://github.com/roovo/obsidian-card-board/blob/fe34e81163474dc8f12e67a2b720ab0f42e98f7b/src/Main.elm#L117-L224) (L117–224) — the parent update routes typed messages, including settings results, and returns a model and commands.
+- [Settings: version dispatch](https://github.com/roovo/obsidian-card-board/blob/fe34e81163474dc8f12e67a2b720ab0f42e98f7b/src/Settings.elm#L267-L337) (L267–337) and [configuration examples](https://github.com/roovo/obsidian-card-board/tree/fe34e81163474dc8f12e67a2b720ab0f42e98f7b/configExamples) — verify imports against all thirteen formats, 0.1.0 through 0.13.0. Reject unsupported versions before writing.
+- [BoardConfig: legacy date boards](https://github.com/roovo/obsidian-card-board/blob/fe34e81163474dc8f12e67a2b720ab0f42e98f7b/src/BoardConfig.elm#L441-L493) (L441–493) and [tag boards](https://github.com/roovo/obsidian-card-board/blob/fe34e81163474dc8f12e67a2b720ab0f42e98f7b/src/BoardConfig.elm#L634-L696) (L634–696) — assemble optional columns before applying collapsed indices; old date boards hide column tags.
+- [GlobalSettings: legacy decoders](https://github.com/roovo/obsidian-card-board/blob/fe34e81163474dc8f12e67a2b720ab0f42e98f7b/src/GlobalSettings.elm#L119-L212) (L119–212) and [Settings: early defaults](https://github.com/roovo/obsidian-card-board/blob/fe34e81163474dc8f12e67a2b720ab0f42e98f7b/src/Settings.elm#L493-L502) (L493–502) — migrations before 0.12 use UTC without an offset. New installations default to local time with an offset.

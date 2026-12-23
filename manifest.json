@@ -1,0 +1,9 @@
+{
+    "id": "card-board-neo",
+    "name": "CardBoard Neo",
+    "version": "1.0.0",
+    "minAppVersion": "1.13.0",
+    "author": "Jakub Husák",
+    "description": "Organize Markdown tasks on date and tag boards. A TypeScript reimplementation of CardBoard by roovo.",
+    "isDesktopOnly": false
+}

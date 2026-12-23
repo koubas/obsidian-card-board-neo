@@ -1,0 +1,44 @@
+{
+    "name": "card-board-neo",
+    "version": "1.0.0",
+    "author": "Jakub Husák",
+    "private": true,
+    "license": "MIT",
+    "type": "module",
+    "engines": {
+        "node": "^22.18.0 || ^24.0.0 || >=26.0.0"
+    },
+    "allowScripts": {
+        "esbuild": false
+    },
+    "scripts": {
+        "lint": "eslint . --max-warnings 0",
+        "lint:fix": "npm run lint -- --fix",
+        "format": "biome format --write .",
+        "format:check": "biome format .",
+        "check": "npm run lint && npm run format:check && npm test && npm run typecheck",
+        "typecheck": "node node_modules/typescript7/bin/tsc --noEmit",
+        "test": "vitest run",
+        "test:watch": "vitest"
+    },
+    "overrides": {
+        "eslint-plugin-n": {
+            "minimatch@^9.0.5": "^11.0.22"
+        }
+    },
+    "devDependencies": {
+        "@biomejs/biome": "2.6.12",
+        "@types/node": "^24.19.5",
+        "esbuild": "^0.28.2",
+        "eslint": "^9.39.0",
+        "eslint-plugin-obsidianmd": "^0.6.0",
+        "obsidian": "1.16.0",
+        "typescript": "~6.0.3",
+        "typescript-eslint": "^8.35.1",
+        "typescript7": "npm:typescript@7.1.2",
+        "vitest": "^5.1.2"
+    },
+    "dependencies": {
+        "effect": "4.2.2"
+    }
+}
