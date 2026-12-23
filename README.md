@@ -9,6 +9,116 @@ It is based on [CardBoard by roovo](https://github.com/roovo/obsidian-card-board
 
 I chose Effect out of respect for the robustness of the original Elm implementation. Typed errors, explicit handling of side effects, and validation with Effect Schema help me work toward the same standard in TypeScript. Since more developers are familiar with TypeScript, I hope the port will make it easier for a wider community to contribute.
 
+## Getting started
+
+1. Enable **CardBoard Neo** in **Settings → Community plugins** (Obsidian 1.13 or newer).
+2. Click the columns icon in the ribbon or run **CardBoard Neo: Open boards**. Choose a date, tag, or empty board.
+3. Use the **+** in the top toolbar to add boards. Use the **+** after the last column or **More options → Add column** to add a column. Each saved board gets a command of its own.
+
+The board reads tasks from Markdown files across the vault. Try this in a note:
+
+```text
+---
+tags: [travel]
+---
+
+- [ ] Plan a day hike #status/doing @autocomplete(true)
+    - [x] Pick a route
+    - [ ] Pack lunch #errands
+
+    Check the forecast in [[Trip notes]].
+
+- [ ] Book train tickets #status/backlog @due(2027-01-15) ^tickets
+```
+
+Top-level tasks start at the beginning of a line with `-`, `*`, or `+` and a `[ ]`, `[x]`, or `[X]` checkbox. Indented checkboxes appear as subtasks, and other indented content renders as Markdown notes. The parser skips frontmatter and fenced code blocks.
+
+## Working with cards
+
+- Check a task or subtask to update its source note. With `@autocomplete(true)`, checking the last unfinished subtask completes the parent. Reopening a subtask leaves the parent as it was.
+- Use the calendar button or **Edit due date** in the card’s context menu. Type `YYYY-MM-DD`, pick a day, or clear the date. The dialog previews matching columns.
+- Click the file name to open the note at the task line. Use the usual page-preview modifier while hovering over the source or a wiki link. Click a tag to search the vault.
+- **Delete card** asks for confirmation, then wraps the parent line in `<del>…</del>`. Remove those tags in the note to restore the card.
+
+Edits use `Vault.process` and check the current line before writing. A changed task or an unsaved edit in a neighboring editor stops the write. Save any pending changes in the note, review the refreshed card, and retry. Block IDs, line endings, and unrelated text are preserved.
+
+If some notes cannot be read, the board shows a warning and keeps displaying tasks from the other notes. Choose **Retry** to scan the vault again.
+
+## Boards and filters
+
+Drag board tabs and column headers to reorder them. Click a column header to collapse it. Board settings also offer reorder buttons, filters, and tag visibility controls.
+
+- **Date range:** days relative to today (`0`). **Before** and **After** exclude the boundary. **Between** includes both ends. The default Today column uses Before `1`, so it includes overdue tasks.
+- **Undated:** tasks without an effective due date.
+- **Tag:** a case-insensitive match on the task, note properties, or subtasks. `status` matches only that tag. `status/` also matches `status/doing` and deeper tags.
+- **Other tags:** tasks with at least one tag outside the board’s named tag columns.
+- **Untagged:** tasks without tags on the parent or subtasks.
+- **Completed:** the most recent completions that belong to this board. The default limit is 10.
+
+You can mix column types and show a task in several columns. A tag column considers a parent finished when all its matching subtasks are complete. A card moves to Completed only when it is finished for every matching column. Columns sort automatically; drag the headers to change column order. To move a card, change its deadline or edit its tags in the source.
+
+An **Allow** filter requires a match in each configured group: files/folders and tags. A **Deny** filter excludes a task on any match. Tag scope can target parents, subtasks, or both. Hiding filter or column tags only affects exact tags displayed on cards.
+
+## Global settings and compatibility
+
+Use **More options → Global settings** or **Settings → CardBoard Neo**. You can exclude files and folders from indexing, customize names for new boards, choose the first day of the week, or configure date handling. **Rescan vault** refreshes the index after changing another plugin’s settings.
+
+| Format    | Due date             | Completion                              |
+| --------- | -------------------- | --------------------------------------- |
+| CardBoard | `@due(2027-01-15)`   | `@completed(2027-01-13T16:30:00+01:00)` |
+| Dataview  | `[due:: 2027-01-15]` | `[completion:: 2027-01-13]`             |
+| Tasks     | `📅 2027-01-15`      | `✅ 2027-01-13`                         |
+| None      | `@due(2027-01-15)`   | Checkbox only                           |
+
+All three date syntaxes can coexist. The selected format controls new markers. CardBoard timestamps support local or UTC time and an optional offset. Dataview mode honors its completion tracking, custom field, and emoji preferences when available.
+
+By default a date in the filename supplies the deadline, using the daily format from Periodic Notes or Daily Notes, falling back to `YYYY-MM-DD`. An explicit date wins. `@due(none)` suppresses an inherited deadline.
+
+**Recurring tasks:** as in the original CardBoard, checking a recurring task here does not create its next occurrence. Use the Tasks plugin in the source note for that operation.
+
+### Importing an existing configuration
+
+Use **Import CardBoard settings** to read `<configDir>/plugins/card-board/data.json` (settings versions `0.1.0`–`0.13.0`). Confirming replaces the boards and global preferences in **CardBoard Neo**. It first saves a `data.backup-<timestamp>.json` in Neo’s directory. The original plugin’s settings file stays untouched. Both plugins operate on the same Markdown notes.
+
+Neo stores its own configuration in `<configDir>/plugins/card-board-neo/data.json`. It keeps the `0.13.0` format and adds board IDs so assigned hotkeys survive renames and reordering. When loading an older file, Neo backs up the original before using the migrated settings.
+
+If Neo cannot read its own `data.json` or encounters an unsupported settings version, it leaves the file intact. At startup this stops the plugin from loading. If it happens during sync, open boards retain their last valid settings and settings writes are blocked. Restore a compatible file, then choose **Retry** on the board or re-enable the plugin.
+
+### CSS snippets
+
+The view retains the `.card-board-view`, `.card-board-column`, `.card-board-card`, and `.card-board-card-highlight-area` selectors. Due date highlights use `.critical`, `.important`, and `.good`. The `data-tags` attribute includes hidden tags and replaces `/` with `-`.
+
+```css
+.card-board-card[data-tags~="status-doing"] .card-board-card-highlight-area {
+    background-color: var(--color-yellow);
+}
+```
+
+## Development
+
+Use Node.js 24 or 26 and npm. From this repository:
+
+```sh
+npm ci
+npm run check
+```
+
+`check` runs ESLint with the official Obsidian rules, Biome formatting checks (four spaces), Vitest, TypeScript, and esbuild. `npm run format` formats files; `npm run lint:fix` applies safe lint fixes. Use `npm run test:watch` while working on tests.
+
+`npm run build` produces `dist/main.js`, `manifest.json`, `styles.css`, and `LICENSE`. Copy the contents of `dist/` into `<vault>/.obsidian/plugins/card-board-neo/` for manual installation.
+
+The compiler runs through the `typescript7` npm alias. `typescript` 6 is installed for the peer dependency of `typescript-eslint`. The `minimatch` override is limited to the old 9.x dependency of `eslint-plugin-n`. These are development tools. The plugin uses Obsidian’s native `ItemView`, `MarkdownRenderer`, `Modal`, `Menu`, and settings components at runtime.
+
+### How changes flow
+
+The plugin follows the Elm pattern **message → update → command → result message**. [`model.ts`](src/model.ts) defines the shared model and pure `update` function. [`runtime.ts`](src/runtime.ts) executes commands with Effect. Each tab keeps its own selection and pagination in [`view-model.ts`](src/view-model.ts).
+
+For example, checking a card sends `TaskEditRequested`. The update marks that line as pending and returns `WriteTask`. Inside `Vault.process`, [`editMarkdown`](src/edits.ts) compares the snapshot with the current text and calculates the replacement. `TaskSaved` and `TaskSaveFailed` both trigger a refresh of the affected note. Markdown remains the source of truth. [`buildBoard`](src/board.ts) derives the columns from the indexed tasks, a board configuration, and the calendar day.
+
+Settings changes and external reloads share one Effect semaphore. Each change runs against the last confirmed settings after acquiring the permit. [`settings-schema.ts`](src/settings-schema.ts) validates the file shape; [`settings-file.ts`](src/settings-file.ts) handles migrations. Only a successful write publishes the new settings. Vault scans run separately, with bounded parallel reads and per-note errors. Closing the plugin interrupts background work.
+
+For examples that run without Obsidian, see the [task and vault tests](tests/task-index.test.ts) and [settings tests](tests/settings-update.test.ts). The [documentation index](.agents/skills/external-docs/SKILL.md) links the upstream Elm behavior and version-specific API references.
+
 ## License
 
-Distributed under the [MIT License](LICENSE). CardBoard Neo copyright © 2026 Jakub Husák. Original CardBoard copyright © 2021 roovo. The upstream copyright and permission notice are included in the distribution.
+Distributed under the [MIT License](LICENSE). CardBoard Neo copyright © 2026 Jakub Husák. Original CardBoard copyright © 2021 roovo. The distribution includes the upstream copyright and permission notice, along with the MIT notice for the bundled Effect library.
