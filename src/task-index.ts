@@ -1,3 +1,4 @@
+import * as Equal from 'effect/Equal';
 import type { Task } from './markdown';
 import { type GlobalSettings, matchesPath } from './settings';
 
@@ -34,12 +35,15 @@ export type NoteResult =
     | { type: 'NoteRead'; path: string; tasks: Task[] }
     | { type: 'NoteReadFailed'; path: string; error: ReadError };
 
-export type IndexMsg =
+export type IndexEvent =
     | { type: 'ScanRequested'; force?: boolean }
+    | { type: 'FileChanged'; path: string }
+    | { type: 'FileDeleted'; path: string };
+
+export type IndexMsg =
+    | IndexEvent
     | { type: 'ScanCompleted'; id: number; snapshot: Snapshot }
     | { type: 'ScanFailed'; id: number; error: ReadError }
-    | { type: 'FileChanged'; path: string }
-    | { type: 'FileDeleted'; path: string }
     | (NoteResult & { id: number });
 
 export type IndexCommand =
@@ -62,7 +66,7 @@ function finishRead(index: TaskIndex, result: NoteResult): Transition {
         // An unrelated save, or the second notification of our own edit, must
         // not rebuild the DOM and steal focus from the board.
         const previous = index.files.get(path);
-        if (previous ? JSON.stringify(previous) === JSON.stringify(tasks) : !tasks.length) {
+        if (previous ? Equal.equals(previous, tasks) : !tasks.length) {
             return [{ ...index, pending }];
         }
     }

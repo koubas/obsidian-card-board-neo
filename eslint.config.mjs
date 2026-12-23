@@ -5,6 +5,12 @@ export default defineConfig([
     globalIgnores(['dist/', 'coverage/', 'main.js', 'tsconfig.json', 'package.json', 'package-lock.json']),
     ...obsidianmd.configs.recommended,
     {
+        files: ['build.mjs'],
+        rules: {
+            'obsidianmd/no-nodejs-modules': ['error', { isDesktopOnly: true }],
+        },
+    },
+    {
         files: ['**/*.ts', 'eslint.config.mjs'],
         languageOptions: {
             parserOptions: {

@@ -1,20 +1,20 @@
 import { assert, expect, test, vi } from 'vitest';
 import { staleTask } from '../src/edits';
 import { parseTasks } from '../src/markdown';
-import { initialModel, isPending, type Msg, update } from '../src/model';
+import { initialModel, type Input, isPending, update } from '../src/model';
 import { createRuntime } from '../src/runtime';
 import { deferred, testServices } from './services';
 
 const original = '# Work\r\n- [ ] Ship 📅 2026-03-26 ^ship\r\nNext line';
 
-function click(): Msg {
+function click(): Input {
     const [task] = parseTasks('A.md', original);
     assert(task);
     return { type: 'TaskEditRequested', task, edit: { type: 'toggle', line: task.line } };
 }
 
 test('a checkbox click describes a single write; success and conflict both clear the pending line', () => {
-    const initial = initialModel();
+    const initial = initialModel('2026-03-26');
     const [pending, write] = update(initial, click());
     assert(write?.type === 'WriteTask');
     expect(write.edit).toEqual({ type: 'toggle', line: 1 });

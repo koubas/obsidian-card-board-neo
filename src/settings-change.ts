@@ -1,3 +1,4 @@
+import * as Equal from 'effect/Equal';
 import {
     type Board,
     type Column,
@@ -38,15 +39,11 @@ function invalid(message: string): ChangeResult {
     return { ok: false, error: { _tag: 'InvalidChange', message } };
 }
 
-function same(a: unknown, b: unknown): boolean {
-    return JSON.stringify(a) === JSON.stringify(b);
-}
-
-// Only this private copy is changed. Dialog snapshots are compared at the head of
-// the write queue; relative actions (such as a toggle) use the latest saved value.
+// Compare dialog snapshots at the head of the queue. Relative actions such as a
+// toggle apply to the latest saved value. Copy only the collections we edit.
 export function changeSettings(current: Settings, change: SettingsChange): ChangeResult {
-    const draft = structuredClone(current);
-    const boards = draft.boardConfigs;
+    const boards = current.boardConfigs.slice();
+    let draft: Settings = { ...current, boardConfigs: boards };
     switch (change.type) {
         case 'CreateBoard':
         case 'SaveBoard': {
@@ -55,7 +52,7 @@ export function changeSettings(current: Settings, change: SettingsChange): Chang
                     ? newBoard(change.id, change.name, change.preset, draft.globalSettings.defaultColumnNames)
                     : { ...change.board, name: change.board.name.trim() };
             const index = boards.findIndex((item) => item.id === board.id);
-            if (change.type === 'SaveBoard' ? !same(boards[index], change.before) : index !== -1)
+            if (change.type === 'SaveBoard' ? !Equal.equals(boards[index], change.before) : index !== -1)
                 return conflict;
             if (!board.name) return invalid('Enter a board name.');
             if (
@@ -71,7 +68,7 @@ export function changeSettings(current: Settings, change: SettingsChange): Chang
         }
         case 'DeleteBoard': {
             const index = boards.findIndex((item) => item.id === change.before.id);
-            if (!same(boards[index], change.before)) return conflict;
+            if (!Equal.equals(boards[index], change.before)) return conflict;
             boards.splice(index, 1);
             break;
         }
@@ -86,14 +83,16 @@ export function changeSettings(current: Settings, change: SettingsChange): Chang
         case 'MoveColumn':
         case 'SaveColumn':
         case 'RemoveColumn': {
-            const columns = boards.find((board) => board.id === change.boardId)?.columns;
-            if (!columns) return conflict;
+            const index = boards.findIndex((board) => board.id === change.boardId);
+            const board = boards[index];
+            if (!board) return conflict;
+            const columns = board.columns.slice();
             if (change.type === 'ToggleColumn') {
                 const item = columns[change.index];
                 if (!item || item.name !== change.name) return conflict;
-                item.collapsed = !item.collapsed;
+                columns[change.index] = { ...item, collapsed: !item.collapsed };
             } else {
-                if (!same(columns, change.before)) return conflict;
+                if (!Equal.equals(board.columns, change.before)) return conflict;
                 if (change.type === 'MoveColumn') {
                     if (!columns[change.from] || !columns[change.to]) return conflict;
                     move(columns, change.from, change.to);
@@ -105,17 +104,20 @@ export function changeSettings(current: Settings, change: SettingsChange): Chang
                     columns.splice(change.index, 1, change.column);
                 }
             }
+            boards[index] = { ...board, columns };
             break;
         }
         case 'SaveGlobalSettings':
-            if (!same(draft.globalSettings, change.before)) return conflict;
+            if (!Equal.equals(current.globalSettings, change.before)) return conflict;
             draft.globalSettings = change.settings;
             break;
         case 'RenamePath':
+            draft = structuredClone(current);
             if (!renameFilters(draft, change.from, change.to)) return { ok: true, settings: current };
             break;
         case 'ImportSettings':
-            return decodeSettings(encodeSettings(change.settings));
+            draft = change.settings;
+            break;
     }
     // Validate the actual wire representation before it can replace data.json.
     return decodeSettings(encodeSettings(draft));

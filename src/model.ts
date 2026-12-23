@@ -1,10 +1,18 @@
+import * as Equal from 'effect/Equal';
 import type { Edit } from './edits';
 import type { Task } from './markdown';
 import { defaultSettings, type GlobalSettings, type Settings } from './settings';
 import { type ChangeError, changeSettings, type SettingsChange } from './settings-change';
 import type { DecodeError } from './settings-file';
 import type { TaskWriteError } from './task-effects';
-import { emptyIndex, type IndexCommand, type IndexMsg, type TaskIndex, updateIndex } from './task-index';
+import {
+    emptyIndex,
+    type IndexCommand,
+    type IndexEvent,
+    type IndexMsg,
+    type TaskIndex,
+    updateIndex,
+} from './task-index';
 
 export type StorageError = {
     _tag: 'ReadSettingsError' | 'BackupError' | 'WriteSettingsError';
@@ -12,42 +20,76 @@ export type StorageError = {
     cause: unknown;
 };
 type ImportError = StorageError | DecodeError | { _tag: 'MissingSettings'; message: string };
+export type NavigationError = { _tag: 'NavigationError'; message: string; cause: unknown };
 export type Failure =
-    ChangeError | ImportError | TaskWriteError | { _tag: 'EditInProgress'; message: string };
+    | ChangeError
+    | ImportError
+    | TaskWriteError
+    | NavigationError
+    | { _tag: 'EditInProgress'; message: string };
 
 type Target = { path: string; line: number };
 
+export type Navigation =
+    | { type: 'BoardsRequested'; boardId?: string }
+    | { type: 'SourceRequested'; path: string; line: number }
+    | { type: 'LinkClicked'; href: string; sourcePath: string }
+    | { type: 'TagClicked'; tag: string }
+    | { type: 'ProjectLinkClicked' }
+    | { type: 'LayoutSaveRequested' };
+
 export interface Model {
-    settings: Settings;
-    storage: 'initial' | 'loading' | 'ready' | 'saving' | 'blocked';
-    pendingEdits: readonly Target[];
-    index: TaskIndex;
+    readonly today: string;
+    readonly layoutReady: boolean;
+    readonly settings: Settings;
+    readonly storage: 'initial' | 'loading' | 'ready' | 'saving' | 'blocked';
+    readonly pendingEdits: readonly Target[];
+    readonly index: TaskIndex;
 }
 
-export function initialModel(): Model {
-    return { settings: defaultSettings(), storage: 'initial', pendingEdits: [], index: emptyIndex() };
+export function initialModel(today: string): Model {
+    return {
+        today,
+        layoutReady: false,
+        settings: defaultSettings(),
+        storage: 'initial',
+        pendingEdits: [],
+        index: emptyIndex(),
+    };
 }
 
-export type Msg =
-    | IndexMsg
-    | { type: 'Unloaded' }
+// Only the runtime can send command results, e.g. SettingsSaved, back into update.
+export type Input =
+    | IndexEvent
+    | Navigation
+    | { type: 'LayoutReady'; hasViews: boolean }
+    | { type: 'ViewOpened' }
     | { type: 'SettingsRequested' }
-    | { type: 'SettingsLoaded'; settings: Settings; backupPath?: string }
-    | { type: 'SettingsLoadFailed'; error: StorageError | DecodeError }
     | { type: 'SettingsChangeRequested'; change: SettingsChange }
-    | { type: 'SettingsSaved'; settings: Settings; backupPath?: string }
-    | { type: 'SettingsSaveFailed'; error: StorageError }
     | { type: 'ImportRequested' }
-    | { type: 'OriginalLoaded'; settings: Settings }
-    | { type: 'OriginalLoadFailed'; error: ImportError }
     | { type: 'PathRenamed'; from: string; to: string; folder: boolean }
     | { type: 'FolderDeleted' }
-    | { type: 'TaskEditRequested'; task: Task; edit: Edit }
+    | { type: 'TaskEditRequested'; task: Task; edit: Edit };
+
+export type Msg =
+    | Input
+    | IndexMsg
+    | { type: 'NavigationFailed'; error: NavigationError }
+    | { type: 'DayChecked'; today: string }
+    | { type: 'Unloaded' }
+    | { type: 'SettingsLoaded'; settings: Settings; backupPath?: string }
+    | { type: 'SettingsLoadFailed'; error: StorageError | DecodeError }
+    | { type: 'SettingsSaved'; settings: Settings; backupPath?: string }
+    | { type: 'SettingsSaveFailed'; error: StorageError }
+    | { type: 'OriginalLoaded'; settings: Settings }
+    | { type: 'OriginalLoadFailed'; error: ImportError }
     | { type: 'TaskSaved'; target: Target }
     | { type: 'TaskSaveFailed'; target: Target; error: TaskWriteError };
 
 export type Command =
     | IndexCommand
+    | { type: 'Navigate'; destination: Navigation }
+    | { type: 'SyncSettings' }
     | { type: 'LoadSettings' }
     | { type: 'SaveSettings'; settings: Settings; backup?: Settings }
     | { type: 'ReadOriginal' }
@@ -71,13 +113,31 @@ function updateNotes(model: Model, msg: IndexMsg): Transition {
 export function update(model: Model, msg: Msg): Transition {
     switch (msg.type) {
         case 'Unloaded':
-            return [initialModel()];
+            return [initialModel(model.today)];
+        case 'DayChecked':
+            return model.today === msg.today ? [model] : [{ ...model, today: msg.today }, { type: 'Redraw' }];
+        case 'LayoutReady': {
+            const next = { ...model, layoutReady: true };
+            return msg.hasViews ? updateNotes(next, { type: 'ScanRequested' }) : [next];
+        }
+        case 'ViewOpened':
+            return model.layoutReady ? updateNotes(model, { type: 'ScanRequested' }) : [model];
+        case 'BoardsRequested':
+        case 'SourceRequested':
+        case 'LinkClicked':
+        case 'TagClicked':
+        case 'ProjectLinkClicked':
+        case 'LayoutSaveRequested':
+            return [model, { type: 'Navigate', destination: msg }];
+        case 'NavigationFailed':
+            return [model, { type: 'Reject', error: msg.error }];
         case 'SettingsRequested':
             return [{ ...model, storage: 'loading' }, { type: 'LoadSettings' }];
         case 'SettingsLoadFailed':
             // An unrecognized external file must never be replaced with stale or default settings.
             return [
                 { ...model, storage: 'blocked' },
+                { type: 'Redraw' },
                 { type: 'Reject', error: msg.error },
             ];
         case 'SettingsChangeRequested': {
@@ -109,11 +169,13 @@ export function update(model: Model, msg: Msg): Transition {
             const next: Model = { ...model, storage: 'ready', settings: msg.settings };
             const rescan =
                 before.ignoreFileNameDates !== after.ignoreFileNameDates ||
-                JSON.stringify(before.filters) !== JSON.stringify(after.filters);
+                !Equal.equals(before.filters, after.filters);
             const result: Transition =
                 rescan && model.index.scan.type !== 'idle'
                     ? updateNotes(next, { type: 'ScanRequested', force: true })
                     : [next];
+            result.push({ type: 'SyncSettings' });
+            if (!rescan && model.index.scan.type !== 'idle') result.push({ type: 'Redraw' });
             if (msg.backupPath) result.push({ type: 'ShowBackup', path: msg.backupPath });
             return result;
         }
@@ -169,6 +231,7 @@ export function update(model: Model, msg: Msg): Transition {
                 (item) => item.path !== path || item.line !== line,
             );
             const result = updateNotes({ ...model, pendingEdits }, { type: 'FileChanged', path });
+            if (model.index.scan.type !== 'idle') result.push({ type: 'Redraw' });
             if (msg.type === 'TaskSaveFailed') result.push({ type: 'Reject', error: msg.error });
             return result;
         }

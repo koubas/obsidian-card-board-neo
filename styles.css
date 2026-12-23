@@ -1,0 +1,466 @@
+/* Keep the original card, column and highlight selectors available for snippets. */
+.view-content.cbneo-view {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 0;
+    font-size: var(--font-ui-small);
+    color: var(--text-normal);
+}
+
+.cbneo-view .cbneo-toolbar,
+.cbneo-tabs,
+.cbneo-column-header,
+.cbneo-card-footer,
+.cbneo-filter,
+.cbneo-shortcuts,
+.cbneo-month {
+    display: flex;
+    align-items: center;
+    gap: var(--size-4-1);
+}
+
+.cbneo-toolbar {
+    flex: none;
+    padding: var(--size-4-2) var(--size-4-3);
+    border-bottom: var(--border-width) solid var(--background-modifier-border);
+}
+
+.cbneo-tabs {
+    flex: 1;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    padding: var(--size-2-1);
+}
+
+.cbneo-view button.cbneo-tab,
+.cbneo-view button.cbneo-column-toggle,
+.cbneo-modal .cbneo-days button,
+.cbneo-icon.clickable-icon {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    color: var(--text-muted);
+    border-radius: var(--radius-s);
+    font-size: inherit;
+}
+
+.cbneo-icon.clickable-icon {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--size-4-1);
+    padding: var(--size-4-1);
+    width: auto;
+    height: auto;
+    color: var(--icon-color);
+    cursor: var(--cursor);
+}
+
+.cbneo-icon svg,
+.cbneo-column-toggle svg {
+    flex: none;
+    width: var(--icon-s);
+    height: var(--icon-s);
+}
+
+.cbneo-view button.cbneo-tab {
+    flex: none;
+    height: 2em;
+    max-width: 20em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: grab;
+}
+
+.cbneo-view .cbneo-tab:hover,
+.cbneo-view .cbneo-column-toggle:hover,
+.cbneo-icon.clickable-icon:hover,
+.cbneo-modal .cbneo-days button:hover {
+    color: var(--text-normal);
+    background: var(--background-modifier-hover);
+}
+
+.cbneo-view .cbneo-tab[aria-pressed="true"] {
+    background: var(--background-modifier-active-hover);
+    color: var(--text-accent);
+    font-weight: var(--font-semibold);
+}
+
+.cbneo-view .card-board-columns {
+    display: flex;
+    gap: var(--size-4-3);
+    min-height: 0;
+    flex: 1;
+    overflow-x: auto;
+    padding: var(--size-4-3);
+}
+
+.cbneo-view .card-board-column {
+    display: flex;
+    flex-direction: column;
+    flex: 0 1 auto;
+    width: min(21em, 90%);
+    min-width: min(18.5em, 90%);
+    background: var(--background-secondary);
+    border-radius: var(--radius-m);
+    border: var(--border-width) solid var(--background-modifier-border);
+}
+
+.cbneo-column-header {
+    flex: none;
+    padding: var(--size-4-2);
+    cursor: grab;
+}
+
+.cbneo-view button.cbneo-column-toggle {
+    flex: 1;
+    justify-content: flex-start;
+    min-width: 0;
+    padding: var(--size-4-1);
+    gap: var(--size-4-2);
+    color: var(--text-normal);
+    font-weight: var(--font-semibold);
+    cursor: grab;
+}
+
+.cbneo-column-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cbneo-count {
+    flex: none;
+    padding: 1px 0.45em;
+    border-radius: var(--radius-s);
+    color: var(--text-muted);
+    background-color: var(--background-modifier-hover);
+    font-size: var(--font-ui-smaller);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--font-medium);
+}
+
+.cbneo-view .card-board-column.collapsed {
+    flex: none;
+    width: auto;
+    min-width: 0;
+}
+
+.cbneo-view .collapsed .cbneo-column-header,
+.cbneo-view .collapsed button.cbneo-column-toggle {
+    flex-direction: column;
+    flex: none;
+    height: auto;
+    max-height: 100%;
+}
+
+.cbneo-view .collapsed .cbneo-column-name {
+    writing-mode: vertical-rl;
+    max-height: 15em;
+}
+
+.cbneo-view .cbneo-add-column {
+    align-self: flex-start;
+    padding: var(--size-4-3);
+    border: 1px dashed var(--background-modifier-border);
+}
+
+.cbneo-drop-target {
+    outline: 2px solid var(--interactive-accent);
+    outline-offset: -2px;
+}
+
+.cbneo-view .card-board-column-list {
+    margin: 0;
+    padding: 0 var(--size-4-2) var(--size-4-2);
+    list-style: none;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    overflow-anchor: none;
+}
+
+.cbneo-view .card-board-card {
+    position: relative;
+    margin: 0 0 var(--size-4-2);
+    background: var(--background-primary);
+    border-radius: var(--radius-m);
+    border: var(--border-width) solid var(--background-modifier-border);
+    line-height: var(--line-height-tight);
+    overflow: hidden;
+}
+
+.cbneo-view .card-board-card:hover,
+.cbneo-view .card-board-card:focus-within {
+    border-color: var(--background-modifier-border-hover);
+}
+
+.cbneo-view .card-board-card-highlight-area {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: var(--size-4-1);
+}
+
+.cbneo-view .card-board-card-highlight-area.critical {
+    background-color: var(--color-red);
+}
+
+.cbneo-view .card-board-card-highlight-area.important {
+    background-color: var(--interactive-accent);
+}
+
+.cbneo-view .card-board-card-highlight-area.good {
+    background-color: var(--color-green);
+}
+
+.cbneo-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--size-4-2);
+    padding: var(--size-4-3) var(--size-4-3) var(--size-4-2);
+    overflow-wrap: anywhere;
+}
+
+.cbneo-tags,
+.cbneo-filter-list {
+    display: flex;
+    gap: var(--size-4-1);
+    flex-wrap: wrap;
+}
+
+.cbneo-tags:empty {
+    display: none;
+}
+
+.cbneo-view a.tag {
+    font-size: var(--font-ui-smaller);
+    max-width: 100%;
+    white-space: normal;
+    cursor: var(--cursor-link);
+}
+
+.cbneo-row {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--size-4-2);
+}
+
+.cbneo-view .cbneo-row input.task-list-item-checkbox {
+    margin: 0.15em 0 0;
+    flex: none;
+    cursor: var(--cursor);
+}
+
+.cbneo-label {
+    min-width: 0;
+}
+
+.cbneo-card-body > .cbneo-row .card-board-card-title {
+    font-size: 1.06em;
+    font-weight: var(--font-semibold);
+}
+
+.cbneo-view .card-board-card-title p,
+.cbneo-notes > :first-child {
+    margin-top: 0;
+}
+
+.cbneo-view .card-board-card-title p,
+.cbneo-notes > :last-child {
+    margin-bottom: 0;
+}
+
+.cbneo-row.is-checked .card-board-card-title {
+    color: var(--text-muted);
+    text-decoration: line-through;
+}
+
+.cbneo-subtasks {
+    display: flex;
+    flex-direction: column;
+    gap: var(--size-4-1);
+    padding-inline-start: var(--size-4-4);
+    --checkbox-size: 0.95em;
+}
+
+.cbneo-subtasks .card-board-card-title,
+.cbneo-subtasks .card-board-card-title p {
+    display: inline;
+}
+
+.cbneo-subtasks a.tag {
+    margin-inline-start: var(--size-4-1);
+}
+
+.cbneo-notes.markdown-rendered {
+    color: var(--text-muted);
+    font-size: inherit;
+    line-height: var(--line-height-normal);
+    overflow-x: auto;
+    user-select: text;
+}
+
+.cbneo-card-footer {
+    margin-inline: calc(-1 * var(--size-4-1));
+    font-size: var(--font-ui-smaller);
+    color: var(--text-muted);
+}
+
+.cbneo-card-footer .cbneo-icon {
+    color: inherit;
+    min-width: 0;
+    --icon-s: 14px;
+}
+
+.cbneo-card-footer .cbneo-due {
+    white-space: nowrap;
+}
+
+.cbneo-card-footer button.cbneo-source {
+    margin-inline-start: auto;
+    flex-shrink: 1;
+}
+
+.cbneo-source span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cbneo-card-footer button:last-child:hover {
+    color: var(--text-error);
+}
+
+.cbneo-empty,
+.cbneo-status,
+.cbneo-no-cards,
+.cbneo-show-more {
+    color: var(--text-muted);
+    text-align: center;
+    padding: var(--size-4-4);
+}
+
+.cbneo-empty {
+    margin: auto;
+}
+
+.cbneo-empty-icon svg {
+    width: 36px;
+    height: 36px;
+    color: var(--text-accent);
+}
+
+.cbneo-empty h3 {
+    color: var(--text-normal);
+    margin: var(--size-4-2) 0;
+}
+
+.cbneo-warning button {
+    margin-inline-start: var(--size-4-2);
+}
+
+/* Settings and task dialogs */
+.cbneo-modal {
+    width: min(36rem, 94vw);
+}
+
+.cbneo-modal .setting-item-info {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.cbneo-modal .cbneo-sort-list .setting-item-info {
+    cursor: grab;
+}
+
+.cbneo-modal .setting-item-control input[type="number"] {
+    width: 7em;
+}
+
+.cbneo-filter-list {
+    padding-block: 0 var(--size-4-3);
+}
+
+.cbneo-filter {
+    max-width: 100%;
+    padding-inline-start: var(--size-4-2);
+    border-radius: var(--radius-s);
+    background: var(--background-secondary);
+    font-size: var(--font-ui-small);
+    overflow-wrap: anywhere;
+}
+
+.cbneo-default-names summary {
+    cursor: var(--cursor);
+    padding-block: var(--size-4-3);
+    font-weight: var(--font-medium);
+}
+
+.cbneo-date-modal {
+    width: min(26rem, 94vw);
+}
+
+.cbneo-task-name {
+    overflow-wrap: anywhere;
+    color: var(--text-muted);
+    margin-bottom: var(--size-4-2);
+}
+
+.cbneo-date-modal input[type="text"] {
+    width: 9em;
+}
+
+.cbneo-month {
+    justify-content: space-between;
+    padding: var(--size-4-1);
+    font-size: var(--font-ui-small);
+}
+
+.cbneo-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    font-size: var(--font-ui-small);
+    gap: var(--size-2-1);
+}
+
+.cbneo-days span {
+    text-align: center;
+    font-size: var(--font-ui-smaller);
+    color: var(--text-muted);
+    padding-block: var(--size-4-2);
+}
+
+.cbneo-modal .cbneo-days button {
+    color: var(--text-normal);
+    padding: 0;
+}
+
+.cbneo-modal .cbneo-days button.is-outside {
+    color: var(--text-faint);
+}
+
+.cbneo-modal .cbneo-days button.is-today {
+    outline: 1px solid var(--interactive-accent);
+    outline-offset: -1px;
+}
+
+.cbneo-modal .cbneo-days button[aria-pressed="true"] {
+    background: var(--interactive-accent);
+    color: var(--text-on-accent);
+}
+
+.cbneo-shortcuts {
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-block: var(--size-4-3);
+}
+
+.is-mobile .cbneo-view .cbneo-icon {
+    min-height: 32px;
+    min-width: 32px;
+}
+
+.is-mobile .cbneo-modal .setting-item-control {
+    flex-wrap: wrap;
+}

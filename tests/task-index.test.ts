@@ -78,18 +78,21 @@ test('a late read cannot overwrite a more recent edit or undo deletion', async (
 });
 
 test('skips irrelevant notes and avoids redrawing for unrelated text outside the card', async () => {
-    const { services, contents, scan, change, titles } = await setup();
+    const { app, services, contents, scan, change, titles } = await setup();
     services.notes.options = vi.fn(() => ({}));
     for (let i = 0; i < 300; i++) contents.set(`Notes/${i}.md`, i % 2 ? `- [ ] Task ${i}` : 'No tasks');
     await scan();
     expect(titles()).toHaveLength(151);
     expect(services.notes.options).toHaveBeenCalledTimes(151);
+    await app.waitForRedraw();
     vi.mocked(services.redraw).mockClear();
     contents.set('A.md', '- [ ] One\n\nSome new text');
     await change('A.md');
+    await app.waitForRedraw();
     expect(services.redraw).not.toHaveBeenCalled();
     contents.set('A.md', 'New heading\n- [ ] One');
     await change('A.md');
+    await app.waitForRedraw();
     expect(services.redraw).toHaveBeenCalledOnce();
 });
 

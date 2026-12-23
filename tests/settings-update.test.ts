@@ -1,5 +1,5 @@
 import { assert, describe, expect, test, vi } from 'vitest';
-import { initialModel, type Msg, update } from '../src/model';
+import { initialModel, type Input, update } from '../src/model';
 import { createRuntime } from '../src/runtime';
 import { defaultSettings, newBoard } from '../src/settings';
 import { changeSettings, type SettingsChange } from '../src/settings-change';
@@ -7,12 +7,15 @@ import { encodeSettings } from '../src/settings-file';
 import { deferred, testServices } from './services';
 
 const load = { type: 'SettingsRequested' } as const;
-const request = (change: SettingsChange): Msg => ({ type: 'SettingsChangeRequested', change });
+const request = (change: SettingsChange): Input => ({ type: 'SettingsChangeRequested', change });
 const create = (id: string) => request({ type: 'CreateBoard', id, name: id, preset: 'date' });
 
 describe('settings update', () => {
     test('only publishes the proposed settings on a successful result message', () => {
-        const [ready] = update(initialModel(), { type: 'SettingsLoaded', settings: defaultSettings() });
+        const [ready] = update(initialModel('2026-03-26'), {
+            type: 'SettingsLoaded',
+            settings: defaultSettings(),
+        });
         const [saving, command] = update(ready, create('work'));
         assert(command?.type === 'SaveSettings');
         expect(saving.storage).toBe('saving');
@@ -101,6 +104,26 @@ describe('settings commands', () => {
         expect(disk).toHaveBeenCalledTimes(2);
         expect(disk.mock.calls[1]?.[0].data.boardConfigs.map((board) => board.id)).toEqual(['one', 'two']);
         expect(app.model.settings.boardConfigs.map((board) => board.id)).toEqual(['one', 'two']);
+    });
+
+    test('captures the submitted dialog values while waiting for the active write', async () => {
+        const services = testServices();
+        const gate = deferred<void>();
+        vi.mocked(services.settings.save).mockReturnValueOnce(gate.promise);
+        const app = createRuntime(services);
+        await app.dispatch(load);
+        const before = app.model.settings.globalSettings;
+        const draft = structuredClone(before);
+        draft.firstDayOfWeek = 'Mon';
+        const first = app.dispatch(create('one'));
+        const second = app.dispatch(request({ type: 'SaveGlobalSettings', before, settings: draft }));
+        draft.firstDayOfWeek = 'Thu';
+        gate.resolve();
+        await Promise.all([first, second]);
+        expect(app.model.settings.globalSettings.firstDayOfWeek).toBe('Mon');
+        expect(app.model.settings.boardConfigs[0]?.id).toBe('one');
+        expect(before.firstDayOfWeek).toBe('FromLocale');
+        await app.dispose();
     });
 
     test('unblocks the queue after a failed write and skips an unrelated path rename', async () => {

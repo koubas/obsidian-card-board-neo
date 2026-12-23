@@ -30,6 +30,9 @@ export function testServices(): Services {
             options: () => ({}),
         },
         redraw: vi.fn(),
+        syncSettings: vi.fn(),
+        navigate: vi.fn<Services['navigate']>().mockResolvedValue(undefined),
+        report: vi.fn(),
         confirmImport: vi.fn(),
         showBackup: vi.fn(),
     };

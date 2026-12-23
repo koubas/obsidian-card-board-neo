@@ -8,9 +8,11 @@ description: |-
     - Daily Notes and Periodic Notes
     - Dataview
     - Effect
+    - Electron
     - Moment
     - Obsidian
     - OpenCode
+    - Playwright
     - TypeScript
 ---
 
@@ -48,7 +50,9 @@ Entry format:
 - [Daily Notes and Periodic Notes](./reference-daily-notes.md)
 - [Dataview](./reference-dataview.md)
 - [Effect](./reference-effect.md)
+- [Electron](./reference-electron.md)
 - [Moment](./reference-moment.md)
 - [Obsidian](./reference-obsidian.md)
 - [OpenCode](./reference-opencode.md)
+- [Playwright](./reference-playwright.md)
 - [TypeScript](./reference-typescript.md)
