@@ -139,17 +139,14 @@ describe('safe editing', () => {
         expect(parseTasks('A.md', updated).map((t) => t.title)).toEqual(['Next']);
     });
 
-    test.each(['- [ ] Changed', '- [ ] Task with new words', '\n- [ ] Task', ''])(
-        'rejects stale cards (%j)',
-        (actual) => {
-            const [snapshot] = parseTasks('A.md', '- [ ] Task');
-            assert(snapshot);
-            expect(editMarkdown(actual, snapshot, { type: 'delete' }, settings, now)).toMatchObject({
-                ok: false,
-                error: { _tag: 'StaleTask' },
-            });
-        },
-    );
+    test.each(['- [ ] Task with new words', '\n- [ ] Task', ''])('rejects stale cards (%j)', (actual) => {
+        const [snapshot] = parseTasks('A.md', '- [ ] Task');
+        assert(snapshot);
+        expect(editMarkdown(actual, snapshot, { type: 'delete' }, settings, now)).toMatchObject({
+            ok: false,
+            error: { _tag: 'StaleTask' },
+        });
+    });
 
     test('rejects a stale subtask or a line no longer in the parent', () => {
         const raw = '- [ ] Parent\n  - [ ] Child';

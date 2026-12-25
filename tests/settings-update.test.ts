@@ -88,28 +88,11 @@ describe('settings commands', () => {
         await app.dispose();
     });
 
-    test('calculates the second edit from the first confirmed write, even on a slow disk', async () => {
+    test('a queued dialog save applies its submitted values to the latest confirmed settings', async () => {
         const services = testServices();
         const disk = vi.mocked(services.settings.save);
         const gate = deferred<void>();
         disk.mockReturnValueOnce(gate.promise);
-        const app = createRuntime(services);
-        await app.dispatch(load);
-        const first = app.dispatch(create('one'));
-        const second = app.dispatch(create('two'));
-        expect(disk).toHaveBeenCalledTimes(1);
-        expect(app.model.settings.boardConfigs).toHaveLength(0);
-        gate.resolve();
-        await Promise.all([first, second]);
-        expect(disk).toHaveBeenCalledTimes(2);
-        expect(disk.mock.calls[1]?.[0].data.boardConfigs.map((board) => board.id)).toEqual(['one', 'two']);
-        expect(app.model.settings.boardConfigs.map((board) => board.id)).toEqual(['one', 'two']);
-    });
-
-    test('captures the submitted dialog values while waiting for the active write', async () => {
-        const services = testServices();
-        const gate = deferred<void>();
-        vi.mocked(services.settings.save).mockReturnValueOnce(gate.promise);
         const app = createRuntime(services);
         await app.dispatch(load);
         const before = app.model.settings.globalSettings;
@@ -118,8 +101,15 @@ describe('settings commands', () => {
         const first = app.dispatch(create('one'));
         const second = app.dispatch(request({ type: 'SaveGlobalSettings', before, settings: draft }));
         draft.firstDayOfWeek = 'Thu';
+        expect(disk).toHaveBeenCalledOnce();
+        expect(app.model.settings.boardConfigs).toHaveLength(0);
         gate.resolve();
         await Promise.all([first, second]);
+        expect(disk).toHaveBeenCalledTimes(2);
+        expect(disk.mock.calls[1]?.[0].data).toMatchObject({
+            boardConfigs: [{ id: 'one' }],
+            globalSettings: { firstDayOfWeek: 'Mon' },
+        });
         expect(app.model.settings.globalSettings.firstDayOfWeek).toBe('Mon');
         expect(app.model.settings.boardConfigs[0]?.id).toBe('one');
         expect(before.firstDayOfWeek).toBe('FromLocale');
@@ -177,7 +167,7 @@ describe('settings commands', () => {
         await send(load);
         await send(create('safe'));
         vi.mocked(services.settings.load)
-            .mockResolvedValueOnce({ version: '0.14.0', data: {} })
+            .mockResolvedValueOnce({ version: '0.14.0', data: { boardConfigs: [] } })
             .mockRejectedValueOnce(new Error('denied'));
         await expect(send(load)).rejects.toMatchObject({ _tag: 'UnsupportedVersion' });
         expect(app.model.settings.boardConfigs[0]?.id).toBe('safe');

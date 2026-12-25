@@ -202,4 +202,5 @@ test('one click updates the note and board; a stale click refreshes from disk wi
     contents.delete('A.md');
     await expect(app.dispatch(msg)).rejects.toMatchObject({ _tag: 'MissingNote' });
     expect(titles()).toEqual([]);
+    expect(app.model.pendingEdits).toEqual([]);
 });

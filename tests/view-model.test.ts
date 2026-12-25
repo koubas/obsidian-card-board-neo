@@ -34,9 +34,9 @@ test('loading more cards in one column survives redraws and resets when switchin
     const first = updateView(empty, { type: 'Refresh' }, boards);
     const more = updateView(first.model, { type: 'MoreRequested', column: 'Today' }, boards);
     expect(first.model.limits.size).toBe(0);
-    expect(more.model.limits.get('Today')).toBe(2 * pageSize);
-    expect(updateView(more.model, { type: 'Refresh' }, boards).model.limits).toBe(more.model.limits);
-    const next = updateView(more.model, { type: 'BoardSelected', boardId: tags.id }, boards);
+    const refreshed = updateView(more.model, { type: 'Refresh' }, boards);
+    expect(refreshed.model.limits.get('Today')).toBe(2 * pageSize);
+    const next = updateView(refreshed.model, { type: 'BoardSelected', boardId: tags.id }, boards);
     expect(next.model.limits.size).toBe(0);
     expect(next.reset).toBe(true);
 });

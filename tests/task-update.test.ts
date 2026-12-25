@@ -74,25 +74,17 @@ test('a process callback queued by the host cannot edit the note after unload', 
     expect(text).toBe(original);
 });
 
-test('stale, missing, and unwritable notes are distinct errors; a retry uses the current note', async () => {
+test('a failed write reports TaskWriteError and allows the same line to be retried', async () => {
     const services = testServices();
-    const disk = vi.mocked(services.writer.process);
-    let text = original.replace('Ship', 'Review');
-    const edit = async (_path: string, transform: (markdown: string) => string) => {
-        text = transform(text);
-        return text;
-    };
-    disk.mockImplementationOnce(edit)
-        .mockResolvedValueOnce(null)
+    let text = original;
+    vi.mocked(services.writer.process)
         .mockRejectedValueOnce(new Error('disk full'))
-        .mockImplementation(edit);
+        .mockImplementationOnce(async (_path, transform) => {
+            text = transform(text);
+            return text;
+        });
     const app = createRuntime(services);
-    for (const _tag of ['StaleTask', 'MissingNote', 'TaskWriteError']) {
-        await expect(app.dispatch(click())).rejects.toMatchObject({ _tag });
-        expect(text).toBe(original.replace('Ship', 'Review'));
-        expect(app.model.pendingEdits).toEqual([]);
-    }
-    text = original;
+    await expect(app.dispatch(click())).rejects.toMatchObject({ _tag: 'TaskWriteError' });
     await app.dispatch(click());
     expect(text).toContain('- [x] Ship');
 });

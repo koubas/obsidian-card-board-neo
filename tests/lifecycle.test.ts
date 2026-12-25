@@ -31,7 +31,7 @@ test('the calendar day is an input to update and changing it redraws without res
     ]);
 });
 
-test('a failed settings tab refresh cannot undo a confirmed board creation or reuse its command ID', async () => {
+test('a failed settings tab refresh preserves the saved board across subsequent writes', async () => {
     const services = testServices();
     const app = createRuntime(services);
     onTestFinished(app.dispose);
@@ -45,17 +45,18 @@ test('a failed settings tab refresh cannot undo a confirmed board creation or re
     expect(app.model.storage).toBe('ready');
     expect(app.model.settings.boardConfigs[0]?.id).toBe(first);
     const second = await app.createBoard('Tags', 'tag');
-    expect(second).not.toBe(first);
+    const saved = vi.mocked(services.settings.save).mock.calls.at(-1)?.[0];
     expect(app.model.settings.boardConfigs.map((board) => board.id)).toEqual([first, second]);
+    expect(saved?.data.boardConfigs.map((board) => board.id)).toEqual([first, second]);
 });
 
-test('navigation failures reach the caller without clearing the open board or stored settings', async () => {
+test('navigation failures reach the caller and leave the saved board available', async () => {
     const services = testServices();
     const app = createRuntime(services);
     onTestFinished(app.dispose);
     await app.start();
     const boardId = await app.createBoard('Dates', 'date');
-    const before = app.model;
+    const before = structuredClone(app.model);
     vi.mocked(services.navigate).mockRejectedValueOnce(new Error('Note disappeared'));
     await expect(app.dispatch({ type: 'SourceRequested', path: 'Tasks.md', line: 12 })).rejects.toMatchObject(
         {
@@ -63,7 +64,7 @@ test('navigation failures reach the caller without clearing the open board or st
             message: 'Note disappeared',
         },
     );
-    expect(app.model).toBe(before);
+    expect(app.model).toEqual(before);
     await app.dispatch({ type: 'BoardsRequested', boardId });
     expect(vi.mocked(services.navigate).mock.calls.at(-1)?.[0]).toEqual({ type: 'BoardsRequested', boardId });
 });

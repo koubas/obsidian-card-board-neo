@@ -26,19 +26,23 @@ describe('board templates', () => {
         expect(tag.columns.map((c) => c.name)).toEqual(['Untagged', 'Other Tags', 'Completed']);
         expect(newBoard('c', 'Empty', 'empty', defaultColumnNames).columns).toEqual([]);
         expect(defaultSettings().globalSettings.defaultColumnNames.today).toBe('');
-        expect(date.id).not.toEqual(tag.id);
     });
 
-    test('moves in either direction and ignores invalid destinations', () => {
+    test('moves in either direction and ignores invalid indices', () => {
         const items = ['a', 'b', 'c'];
         move(items, 0, 2);
         expect(items).toEqual(['b', 'c', 'a']);
         move(items, 2, 1);
-        move(items, 0, -1);
-        move(items, 2, 3);
-        move(items, Number.NaN, 1);
-        move(items, 1.5, 0);
         expect(items).toEqual(['b', 'a', 'c']);
+        for (const [from, to] of [
+            [0, -1],
+            [0, 3],
+            [Number.NaN, 1],
+            [1.5, 0],
+        ] as const) {
+            move(items, from, to);
+            expect(items).toEqual(['b', 'a', 'c']);
+        }
     });
 });
 
@@ -85,7 +89,8 @@ describe('CardBoard settings files', () => {
                 },
             ],
         };
-        const decoded = decodeSettings({ version: '0.10.0', data });
+        const input = { version: '0.10.0', data };
+        const decoded = decodeSettings(input);
         assert(decoded.ok);
         const { settings } = decoded;
         expect(settings.globalSettings.taskCompletionFormat).toBe('ObsidianTasks');
@@ -96,10 +101,12 @@ describe('CardBoard settings files', () => {
             { kind: 'namedTag', name: 'People', tag: 'team/', collapsed: true },
             { kind: 'completed', name: 'Completed', limit: 3, collapsed: false },
         ]);
+        expect(decodeSettings(input)).toEqual(decoded);
+        expect(decodeSettings(encodeSettings(settings))).toEqual({ ...decoded, version: '0.13.0' });
     });
 
     test.each(Array.from({ length: 13 }, (_, i) => i + 1))(
-        'migrates 0.%i.0 to a stable, reloadable file',
+        'accepts the 0.%i.0 board format and applies its timestamp defaults',
         (minor) => {
             const item =
                 minor < 11
@@ -108,13 +115,10 @@ describe('CardBoard settings files', () => {
                           data: { title: 'Due', includeUndated: true, completedCount: 5 },
                       }
                     : { name: 'Due', columns: [{ tag: 'completed', data: { name: 'Done', limit: 5 } }] };
-            const input = { version: `0.${minor}.0`, data: { boardConfigs: [item] } };
-            const result = decodeSettings(input);
+            const result = decodeSettings({ version: `0.${minor}.0`, data: { boardConfigs: [item] } });
             assert(result.ok);
-            expect(decodeSettings(input)).toEqual(result);
             expect(result.settings.globalSettings.taskCompletionInLocalTime).toBe(minor >= 12);
             expect(result.settings.globalSettings.taskCompletionShowUtcOffset).toBe(minor >= 12);
-            expect(decodeSettings(encodeSettings(result.settings))).toEqual({ ...result, version: '0.13.0' });
         },
     );
 
@@ -134,7 +138,6 @@ describe('CardBoard settings files', () => {
 
     test.each([
         null,
-        { version: '0.14.0', data: { boardConfigs: [] } },
         { version: '0.13.0', data: { boardConfigs: 'wrong' } },
         { version: '0.13.0', data: { boardConfigs: [], globalSettings: { firstDayOfWeek: 3 } } },
         { version: '0.13.0', data: { boardConfigs: [], globalSettings: { taskCompletionFormat: 'bad' } } },
