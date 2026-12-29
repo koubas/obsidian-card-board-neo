@@ -11,13 +11,19 @@ It is based on [CardBoard by roovo](https://github.com/roovo/obsidian-card-board
 
 I chose Effect out of respect for the robustness of the original Elm implementation. Typed errors, explicit handling of side effects, and validation with Effect Schema help me work toward the same standard in TypeScript. Since more developers are familiar with TypeScript, I hope the port will make it easier for a wider community to contribute.
 
+## Manual installation
+
+Requires Obsidian 1.13 or newer.
+
+1. Open the [latest release](https://github.com/koubas/obsidian-card-board-neo/releases/latest). Under **Assets**, download `card-board-neo-<version>.zip`. The **Source code (zip)** archive lacks the compiled plugin.
+2. Open your vault folder in your file manager. Show hidden files if you can't see `.obsidian`, then open `.obsidian/plugins/`. Create the `plugins` folder if needed.
+3. Extract the ZIP into `plugins/`. It already contains the `card-board-neo/` folder. Check that `main.js` is at `.obsidian/plugins/card-board-neo/main.js`.
+4. Restart Obsidian and open **Settings → Community plugins**. Turn on community plugins if prompted, then enable **CardBoard Neo**.
+
 ## Getting started
 
-For manual installation, download `card-board-neo-<version>.zip` from the [latest release](https://github.com/koubas/obsidian-card-board-neo/releases/latest) and extract it into `<vault>/.obsidian/plugins/`. The ZIP contains the `card-board-neo/` folder.
-
-1. Enable **CardBoard Neo** in **Settings → Community plugins** (Obsidian 1.13 or newer).
-2. Click the columns icon in the ribbon or run **CardBoard Neo: Open boards**. Choose a date, tag, or empty board.
-3. Use the **+** in the top toolbar to add boards. Use the **+** after the last column or **More options → Add column** to add a column. Each saved board gets a command of its own.
+1. Click the columns icon in the ribbon or run **CardBoard Neo: Open boards**. Choose a date, tag, or empty board.
+2. Use the **+** in the top toolbar to add boards. Use the **+** after the last column or **More options → Add column** to add a column. Each saved board gets a command of its own.
 
 The board reads tasks from Markdown files across the vault. Try this in a note:
 
