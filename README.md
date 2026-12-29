@@ -111,6 +111,12 @@ npm run check
 
 The compiler runs through the `typescript7` npm alias. `typescript` 6 is installed for the peer dependency of `typescript-eslint`. The `minimatch` override is limited to the old 9.x dependency of `eslint-plugin-n`. These are development tools. The plugin uses Obsidian’s native `ItemView`, `MarkdownRenderer`, `Modal`, `Menu`, and settings components at runtime.
 
+### Releases
+
+GitHub Actions runs `npm run check` on pull requests and pushes to `main`. Download the `card-board-neo` artifact to try a build.
+
+To publish a release, update `manifest.json`, `package.json`, and `package-lock.json` together. Tag the merged commit with the exact version (e.g. `1.0.0`, without `v`) and push the tag. CI checks the tagged build and publishes `main.js`, `manifest.json`, `styles.css`, and `LICENSE` as individual GitHub release assets.
+
 ### How changes flow
 
 The plugin follows the Elm pattern **message → update → command → result message**. [`model.ts`](src/model.ts) defines the shared model and pure `update` function. [`runtime.ts`](src/runtime.ts) executes commands with Effect. Each tab keeps its own selection and pagination in [`view-model.ts`](src/view-model.ts).
