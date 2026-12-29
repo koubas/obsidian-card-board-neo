@@ -2,6 +2,8 @@
 
 > [!WARNING]
 > CardBoard Neo is experimental. My goal is to make it a maintained successor to the original CardBoard, with a seamless transition for existing users.
+>
+> You may need to migrate back to the original plugin later. If that happens, I’m committed to making the migration painless.
 
 CardBoard Neo is an independent TypeScript reimplementation by Jakub Husák, with its own settings and command IDs.
 
