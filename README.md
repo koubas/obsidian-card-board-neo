@@ -13,6 +13,8 @@ I chose Effect out of respect for the robustness of the original Elm implementat
 
 ## Getting started
 
+For manual installation, download `card-board-neo-<version>.zip` from the [latest release](https://github.com/koubas/obsidian-card-board-neo/releases/latest) and extract it into `<vault>/.obsidian/plugins/`. The ZIP contains the `card-board-neo/` folder.
+
 1. Enable **CardBoard Neo** in **Settings → Community plugins** (Obsidian 1.13 or newer).
 2. Click the columns icon in the ribbon or run **CardBoard Neo: Open boards**. Choose a date, tag, or empty board.
 3. Use the **+** in the top toolbar to add boards. Use the **+** after the last column or **More options → Add column** to add a column. Each saved board gets a command of its own.
@@ -115,7 +117,7 @@ The compiler runs through the `typescript7` npm alias. `typescript` 6 is install
 
 GitHub Actions runs `npm run check` on pull requests and pushes to `main`. Download the `card-board-neo` artifact to try a build.
 
-To publish a release, update `manifest.json`, `package.json`, and `package-lock.json` together. Tag the merged commit with the exact version (e.g. `1.0.0`, without `v`) and push the tag. CI checks the tagged build and publishes `main.js`, `manifest.json`, `styles.css`, and `LICENSE` as individual GitHub release assets.
+To publish a release, update `manifest.json`, `package.json`, and `package-lock.json` together. Tag the merged commit with the exact version (e.g. `1.0.0`, without `v`) and push the tag. CI checks the tagged build and publishes `main.js`, `manifest.json`, `styles.css`, and `LICENSE` both individually and in the installation ZIP.
 
 ### How changes flow
 
