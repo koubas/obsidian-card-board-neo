@@ -113,7 +113,7 @@ npm ci
 npm run check
 ```
 
-`check` runs ESLint with the official Obsidian rules, Biome formatting checks (four spaces), Vitest, TypeScript, and esbuild. `npm run format` formats files; `npm run lint:fix` applies safe lint fixes. Use `npm run test:watch` while working on tests.
+`check` runs ESLint with the official Obsidian rules, Biome formatting checks (four spaces), OpenSpec validation, Vitest, TypeScript, and esbuild. `npm run format` formats files; `npm run lint:fix` applies safe lint fixes. Use `npm run test:watch` while working on tests.
 
 `npm run build` produces `dist/main.js`, `manifest.json`, `styles.css`, and `LICENSE`. Copy the contents of `dist/` into `<vault>/.obsidian/plugins/card-board-neo/` for manual installation.
 
@@ -129,11 +129,13 @@ We use [OpenSpec](https://github.com/Fission-AI/OpenSpec) for new changes. The [
 npx openspec init --scope global --tools opencode
 ```
 
-The skills are shared across projects on your machine. Run `npx openspec update` to refresh them after a CLI upgrade. Use `npx openspec validate --all --strict` to check changes and specs with the project CLI.
+The skills are shared across projects on your machine. Run `npx openspec update` to refresh them after a CLI upgrade.
+
+`npm run check:openspec` validates active changes and specs in strict mode, then checks archived changes for unfinished tasks. Both `npm run check` and CI run these checks without agent skills.
 
 ### Releases
 
-GitHub Actions runs `npm run check` on pull requests and pushes to `main`. Download the `card-board-neo` artifact to try a build.
+GitHub Actions runs each part of `npm run check` as a separate step on pull requests and pushes to `main`. Download the `card-board-neo` artifact to try a build.
 
 To publish a release, update `manifest.json`, `package.json`, and `package-lock.json` together. Tag the merged commit with the exact version (e.g. `1.0.0`, without `v`) and push the tag. CI checks the tagged build and publishes `main.js`, `manifest.json`, `styles.css`, and `LICENSE` both individually and in the installation ZIP.
 
