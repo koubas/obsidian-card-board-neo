@@ -132,6 +132,20 @@ describe('Markdown tasks', () => {
     });
 
     test.each([
+        '[read #literal](https://a/b\\(c "title ) #literal")',
+        '[read #literal]( <https://a/b(c> )',
+        '[unfinished](https://a/b',
+    ])('recognizes the tag after %s', (title) => {
+        const [task] = parseTasks('A.md', `- [ ] ${title} #real`);
+        expect(task).toMatchObject({ title, inlineTags: ['real'] });
+    });
+
+    test('an adjacent HTML comment starts outside the tag', () => {
+        const [task] = parseTasks('A.md', '- [ ] Ship #todo<!-- private #hidden --> #work');
+        expect(task).toMatchObject({ title: 'Ship<!-- private #hidden -->', inlineTags: ['todo', 'work'] });
+    });
+
+    test.each([
         ['@due(2024-02-29)', '2024-02-29'],
         ['@due(none)', null],
         ['[due:: 2022-12-01]', '2022-12-01'],

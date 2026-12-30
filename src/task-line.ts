@@ -32,33 +32,64 @@ type Token = { start: number; end: number } & (
 
 // Consume Markdown spans first, so examples in code and link labels stay literal
 // even when we later remove a date from the same line.
-const spans = /(`+).*?\1|\[\[.*?\]\]|%%(?:.*?%%|.*$)|<!--(?:.*?-->|.*$)/;
-const linkLabel = /\[(?:\\.|[^[\]\\]|\[[^[\]]*\])*\]/;
-const linkAddress = /(?:\((?:\\.|[^()\\]|\([^()]*\))*\)|\[[^\]]*\])/;
+const spans = /(`+).*?\1|\[\[.*?\]\]|%%.*?%%|<!--.*?-->|(?<comment>%%|<!--)/;
+const link = /\[(?:\\.|[^[\]\\]|\[[^[\]]*\])*\](?:\[[^\]]*\]|(?<address>\([ \t]*))/;
 const metadata =
     /(?:@(?:due|completed|autocomplete)\([^()\s]+\)|\[[^[\]]+?::[ \t]*\d{4}-\d\d-\d\d\]|[📅✅][ \t]*\d{4}-\d\d-\d\d)(?=\s|$)/u;
-const hashtag = /#[\p{L}\p{N}\p{M}\p{S}_/\-\u200d]+/u;
+const hashtag = /#(?:(?!<!--)[\p{L}\p{N}\p{M}\p{S}_/\-\u200d])+/u;
 const pattern = new RegExp(
-    `${spans.source}|${linkLabel.source}${linkAddress.source}|(?<!\\S)(?<token>${metadata.source}|${hashtag.source})`,
+    `${spans.source}|${link.source}|(?<!\\S)(?<token>${metadata.source}|${hashtag.source})`,
     'gu',
 );
 
-export function tokens(raw: string, field: string): Token[] {
-    const found: Token[] = [];
-    for (const match of raw.matchAll(pattern)) {
+// The opening parenthesis was consumed by `link`. Escapes, angle-bracket
+// destinations and quoted titles can contain literal parentheses.
+function linkEnd(raw: string, start: number): number | undefined {
+    let depth = 1;
+    let quote = '';
+    for (let i = start; i < raw.length; i++) {
+        const char = raw.charAt(i);
+        if (char === '\\') {
+            i++;
+        } else if (quote) {
+            if (char === quote) quote = '';
+        } else if (char === '<' && i === start) {
+            quote = '>';
+        } else if ((char === '"' || char === "'") && /\s/.test(raw.charAt(i - 1))) {
+            quote = char;
+        } else if (char === '(') {
+            depth++;
+        } else if (char === ')') {
+            depth--;
+            if (!depth) return i + 1;
+        }
+    }
+    return undefined;
+}
+
+function scan(raw: string, field: string) {
+    const parts: Token[] = [];
+    const scanner = new RegExp(pattern);
+    for (let match = scanner.exec(raw); match; match = scanner.exec(raw)) {
+        if (match.groups?.comment) return { parts, commentStart: match.index };
+        if (match.groups?.address) {
+            // An unfinished link must not hide real tags later on the line.
+            scanner.lastIndex = linkEnd(raw, scanner.lastIndex) ?? match.index + 1;
+            continue;
+        }
         const text = match.groups?.token;
         if (!text) continue;
         const span = { start: match.index, end: match.index + text.length };
         if (text.startsWith('#')) {
-            if (!/^#\d+$/.test(text)) found.push({ ...span, kind: 'tag', value: text.slice(1) });
+            if (!/^#\d+$/.test(text)) parts.push({ ...span, kind: 'tag', value: text.slice(1) });
             continue;
         }
         if (text === '@autocomplete(true)' || text === '@autocomplete(false)') {
-            found.push({ ...span, kind: 'autocomplete', value: text === '@autocomplete(true)' });
+            parts.push({ ...span, kind: 'autocomplete', value: text === '@autocomplete(true)' });
             continue;
         }
         if (text === '@due(none)') {
-            found.push({ ...span, kind: 'due', value: null });
+            parts.push({ ...span, kind: 'due', value: null });
             continue;
         }
         const date = text.startsWith('@')
@@ -66,7 +97,7 @@ export function tokens(raw: string, field: string): Token[] {
             : text.match(/\d{4}-\d\d-\d\d(?=\]?$)/)?.[0];
         if (!date) continue;
         if (text.startsWith('@due(') || text.startsWith('[due::') || text.startsWith('📅')) {
-            if (isDate(date)) found.push({ ...span, kind: 'due', value: date });
+            if (isDate(date)) parts.push({ ...span, kind: 'due', value: date });
         } else if (
             text.startsWith('@completed(') ||
             text.startsWith('✅') ||
@@ -74,57 +105,79 @@ export function tokens(raw: string, field: string): Token[] {
             text.startsWith(`[${field}::`)
         ) {
             const time = completionTime(date);
-            if (time !== null) found.push({ ...span, kind: 'completed', value: time });
+            if (time !== null) parts.push({ ...span, kind: 'completed', value: time });
         }
     }
-    return found;
+    return { parts, commentStart: raw.length };
+}
+
+export function tokens(raw: string, field: string): Token[] {
+    return scan(raw, field).parts;
 }
 
 /** Strip only recognized tokens and one adjoining separator, preserving the rest. */
-export function withoutTokens(raw: string, remove: Token[]): string {
+export function withoutTokens(raw: string, remove: Token[], markerEnds?: ReadonlySet<number>): string {
     let start = 0;
+    let retainedEnd = 0;
     let result = '';
     for (const token of remove) {
         const precedingSpace = token.start > start && /[ \t]/.test(raw.charAt(token.start - 1));
-        result += raw.slice(start, token.start - Number(precedingSpace));
+        const end = token.start - Number(precedingSpace);
+        if (end > start) {
+            result += raw.slice(start, end);
+            retainedEnd = end;
+        }
+        // A run of removed tags must not join punctuation to a retained marker.
+        if (markerEnds?.has(retainedEnd) && /\S/.test(raw.charAt(token.end))) {
+            result += raw.charAt(retainedEnd);
+        }
         start = token.end;
     }
     return result + raw.slice(start);
 }
 
-export function appendToken(raw: string, value: string): string {
-    const index = raw.match(blockId)?.index ?? raw.trimEnd().length;
-    return `${raw.slice(0, index)} ${value}${raw.slice(index)}`;
+export function appendToken(
+    raw: string,
+    value: string,
+    commentStart = scan(raw, defaultDataview.field).commentStart,
+): string {
+    const before = raw.slice(0, commentStart);
+    const index = before.match(blockId)?.index ?? before.trimEnd().length;
+    const separator = index === commentStart && commentStart < raw.length ? ' ' : '';
+    return `${raw.slice(0, index)} ${value}${separator}${raw.slice(index)}`;
 }
 
 export function setMarker(raw: string, type: 'due' | 'completed', value: string, field: string): string {
-    const clean = withoutTokens(
-        raw,
-        tokens(raw, field).filter((token) => token.kind === type),
-    );
-    return value ? appendToken(clean, value) : clean;
+    const { parts, commentStart } = scan(raw, field);
+    const remove = parts.filter((token) => token.kind === type);
+    // Insertion follows all existing tokens, so their original offsets still apply.
+    const line = value ? appendToken(raw, value, commentStart) : raw;
+    return withoutTokens(line, remove);
 }
 
 /** A null endpoint represents Untagged. Keep token spans relative to the task text. */
 export function moveInlineTags(raw: string, from: string | null, to: string | null, field: string) {
+    if (from === null && to !== null) return { raw: appendToken(raw, `#${to}`), removals: [] };
     const prefix = taskPrefix.exec(raw)?.[0] ?? '';
     const content = raw.slice(prefix.length);
-    const tags = tokens(content.replace(blockId, ''), field).filter((token) => token.kind === 'tag');
+    const parts = tokens(content.replace(blockId, ''), field);
+    const tags = parts.filter((token) => token.kind === 'tag');
+    const markerEnds = new Set(parts.filter((token) => token.kind !== 'tag').map((token) => token.end));
     const removeTags = (remove: Token[]) => {
-        const remaining = withoutTokens(content, remove);
+        const remaining = withoutTokens(content, remove, markerEnds);
         // Keep the checkbox separator when the first token begins the task text.
         return prefix + (remove[0]?.start === 0 ? remaining.replace(/^[ \t]/, '') : remaining);
     };
 
     if (to === null) return { raw: removeTags(tags), removals: tags.map((tag) => `#${tag.value}`) };
-    if (from === null) return { raw: appendToken(raw, `#${to}`), removals: [] };
-    const source = tags.filter((tag) => tag.value.toLowerCase() === from.toLowerCase());
+    const sourceTag = from?.toLowerCase();
+    const source = tags.filter((tag) => tag.value.toLowerCase() === sourceTag);
     const first = source[0];
     if (!first) return { raw, removals: [] };
     if (tags.some((tag) => tag.value.toLowerCase() === to.toLowerCase())) {
         return { raw: removeTags(source), removals: [] };
     }
-    const remaining = withoutTokens(content, source.slice(1));
+    const remaining = withoutTokens(content, source.slice(1), markerEnds);
     return {
         raw: `${prefix}${remaining.slice(0, first.start)}#${to}${remaining.slice(first.end)}`,
         removals: [],

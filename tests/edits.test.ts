@@ -59,6 +59,16 @@ describe('checkbox updates', () => {
         ).toBe('* [ ] Finish `✅ 2026-03-01` 📅 2026-04-02');
     });
 
+    test('completes and reopens before a continued Obsidian comment', () => {
+        const raw = '- [ ] Ship `<!--` %% private\r\n  details %%';
+        const toggle = { type: 'toggle', line: 0 } as const;
+        const done = apply(raw, parseTasks('A.md', raw)[0], toggle, settings);
+        expect(done).toBe('- [x] Ship `<!--` @completed(2026-03-24T11:35:12Z) %% private\r\n  details %%');
+        const [task] = parseTasks('A.md', done);
+        expect(task?.completedAt).toBe(now.getTime());
+        expect(apply(done, task, toggle, settings)).toBe(raw);
+    });
+
     test('checks the parent exactly when the last subtask completes with autocomplete enabled', () => {
         const raw = '- [ ] Main @autocomplete(true)\r\n  + [ ] One\r\n\t* [ ] Two ^abc';
         const [task] = parseTasks('A.md', raw);
@@ -109,6 +119,14 @@ describe('due date updates', () => {
         const daily = parseTasks('2026-03-25.md', raw, { fileDate: '2026-03-25' })[0];
         expect(apply(raw, daily, clear, settings)).toBe('- [ ] Task #work @due(none)');
         expect(apply(raw, parseTasks('A.md', raw)[0], clear, settings)).toBe('- [ ] Task #work');
+    });
+
+    test('keeps a replacement deadline outside a continued HTML comment', () => {
+        const raw = '- [ ] Ship @due(2026-03-26) <!-- private\n  comment -->';
+        const date = '2026-12-01';
+        const edited = apply(raw, parseTasks('A.md', raw)[0], { type: 'due', date }, settings);
+        expect(edited).toBe(raw.replace('2026-03-26', date));
+        expect(parseTasks('A.md', edited)[0]?.due).toBe(date);
     });
 
     test('rejects invalid dates', () => {
@@ -193,6 +211,45 @@ describe('moving inline tags', () => {
         const plan = planCardMove(move, task);
         assert(plan.type === 'Ready');
         expect(apply(raw, task, plan.edit, settings)).toBe(raw.replace('Ship #todo', 'Ship #doing'));
+    });
+
+    test('preserves a link label when the destination contains nested parentheses', () => {
+        const title = 'Read [Guide #todo](https://example.com/a(b(c)))';
+        const raw = `- [ ] ${title} #todo`;
+        const [task] = parseTasks('A.md', raw);
+        assert(task);
+        expect(task.title).toBe(title);
+        const plan = planCardMove(move, task);
+        assert(plan.type === 'Ready');
+        const edited = apply(raw, task, plan.edit, settings);
+        expect(edited).toBe(`- [ ] ${title} #doing`);
+        expect(parseTasks('A.md', edited)[0]?.inlineTags).toEqual(['doing']);
+    });
+
+    test.each([
+        ['@due(2026-03-26)', '#todo', '', 0],
+        ['[due:: 2026-03-26]', '#todo', ' #Doing', 4],
+        ['📅 2026-03-26', '#todo #TODO', ' #Doing', 4],
+    ] as const)('preserves the deadline before a punctuated tag (%s)', (due, tags, tail, to) => {
+        const raw = `- [ ] Ship ${due} ${tags}.${tail}`;
+        const [task] = parseTasks('A.md', raw);
+        assert(task);
+        const plan = planCardMove({ ...move, to }, task);
+        assert(plan.type === 'Ready');
+        const edited = apply(raw, task, plan.edit, settings);
+        expect(edited).toBe(`- [ ] Ship ${due} .${tail}`);
+        expect(parseTasks('A.md', edited)[0]?.due).toBe('2026-03-26');
+    });
+
+    test('adds the first tag before a continued comment even without a preceding space', () => {
+        const raw = '- [ ] Ship<!-- private #todo\n  details -->';
+        const [task] = parseTasks('A.md', raw);
+        assert(task);
+        const plan = planCardMove({ ...move, from: 0 }, task);
+        assert(plan.type === 'Ready');
+        const edited = apply(raw, task, plan.edit, settings);
+        expect(edited).toBe('- [ ] Ship #doing <!-- private #todo\n  details -->');
+        expect(parseTasks('A.md', edited)[0]?.inlineTags).toEqual(['doing']);
     });
 
     test.each([
