@@ -30,6 +30,14 @@ describe('Markdown tasks', () => {
         expect(tasks[2]?.raw).toBe('- [ ] C ^block-id');
     });
 
+    test('accepts multiple spaces or a tab between the bullet and checkbox', () => {
+        const tasks = parseTasks('Plan.md', '-   [ ] Open\n*\t[x] Done');
+        expect(tasks).toMatchObject([
+            { title: 'Open', done: false },
+            { title: 'Done', done: true },
+        ]);
+    });
+
     test('groups nested subtasks and preserves indented Markdown notes', () => {
         const [parent, next] = parseTasks(
             'Plan.md',
@@ -124,6 +132,11 @@ describe('Markdown tasks', () => {
         expect(propertyTags({ tags: { malformed: true } })).toEqual([]);
     });
 
+    test('includes both plus signs in the #C++ tag', () => {
+        const [task] = parseTasks('Note.md', '- [ ] Learn #C++');
+        expect(task).toMatchObject({ title: 'Learn', inlineTags: ['C++'] });
+    });
+
     test('keeps hashtags and dates in code, URLs and links as literal Markdown', () => {
         const title =
             'Read `x #code @due(2024-01-02)` [[Help#Intro|a #link]] [label #here](https://a/b#c) #123';
@@ -155,6 +168,12 @@ describe('Markdown tasks', () => {
     ])('resolves %j against the filename date', (marker, due) => {
         const [task] = parseTasks('Note.md', `- [ ] Task ${marker}`, { fileDate: '2023-10-19' });
         expect(task).toMatchObject({ title: 'Task', due });
+    });
+
+    test('keeps a due marker followed by a period in the title', () => {
+        const title = 'Ship @due(2026-03-26).';
+        const [task] = parseTasks('Plan.md', `- [ ] ${title}`);
+        expect(task).toMatchObject({ title, due: null });
     });
 
     test('keeps unknown or invalid metadata and scheduled dates visible', () => {
