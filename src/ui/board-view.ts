@@ -14,7 +14,8 @@ import type { Board } from '../settings';
 import { indexedTasks } from '../task-index';
 import { pageSize, updateView, type ViewModel, type ViewMsg } from '../view-model';
 import { BoardDialog, NewBoardDialog } from './board-dialog';
-import { CardRenderer, renderCard } from './card';
+import { type CardContext, CardRenderer, renderCard } from './card';
+import { CardMoveControls } from './card-move-controls';
 import { ColumnDialog } from './column-dialog';
 import { GlobalDialog } from './settings-tab';
 import { confirmAction, iconButton, reorderList } from './shared';
@@ -90,7 +91,8 @@ export class BoardView extends ItemView implements HoverParent {
             }
         }
         if (this.rendered) this.removeChild(this.rendered);
-        this.rendered = this.addChild(new CardRenderer(this.app));
+        const component = this.addChild(new CardRenderer(this.app));
+        this.rendered = component;
         root.empty();
         this.toolbar(board, tabsScroll);
         const { storage, index, today } = this.plugin.model;
@@ -134,9 +136,26 @@ export class BoardView extends ItemView implements HoverParent {
         const hidden = hiddenTags(board);
         const container = root.createDiv('card-board-columns');
         const draggable = reorderList((from, to) => this.moveColumn(board, from, to));
+        const moves = component.addChild(new CardMoveControls(this.plugin, board, today, root));
         lanes.forEach((lane, i) => {
             const list = this.renderColumn(container, lane, board, i, draggable);
-            if (list) this.cards(list, lane, board, today, hidden, positions.get(lane.column.name) ?? 0);
+            if (!list) return;
+            moves.column(list, i);
+            this.cards(
+                list,
+                lane,
+                {
+                    plugin: this.plugin,
+                    board,
+                    today,
+                    hidden,
+                    component,
+                    hoverParent: this,
+                    moves,
+                    columnIndex: i,
+                },
+                positions.get(lane.column.name) ?? 0,
+            );
         });
         iconButton(container, 'plus', 'Add column', () => this.editColumn(board)).addClass(
             'cbneo-add-column',
@@ -275,30 +294,14 @@ export class BoardView extends ItemView implements HoverParent {
         });
     }
 
-    private cards(
-        list: HTMLElement,
-        lane: Lane,
-        board: Board,
-        today: string,
-        hidden: Set<string>,
-        scroll: number,
-    ) {
+    private cards(list: HTMLElement, lane: Lane, context: CardContext, scroll: number) {
         if (!lane.tasks.length) {
             list.createEl('li', { cls: 'cbneo-no-cards', text: 'No tasks' });
             return;
         }
-        const component = this.rendered;
-        if (!component) return;
         const limit = this.model.limits.get(lane.column.name) ?? pageSize;
         for (const task of lane.tasks.slice(0, limit)) {
-            renderCard(list, task, {
-                plugin: this.plugin,
-                board,
-                today,
-                hidden,
-                component,
-                hoverParent: this,
-            });
+            renderCard(list, task, context);
         }
         if (lane.tasks.length > limit) {
             new ButtonComponent(list.createEl('li', { cls: 'cbneo-show-more' }))

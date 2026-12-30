@@ -1,5 +1,6 @@
 /* Keep the original card, column and highlight selectors available for snippets. */
 .view-content.cbneo-view {
+    position: relative;
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -173,12 +174,49 @@
 }
 
 .cbneo-view .card-board-column-list {
+    flex: 1;
     margin: 0;
     padding: 0 var(--size-4-2) var(--size-4-2);
     list-style: none;
     overflow-y: auto;
     scrollbar-width: thin;
     overflow-anchor: none;
+}
+
+.cbneo-card-move[draggable="true"] {
+    cursor: grab;
+}
+
+.cbneo-card-move svg {
+    pointer-events: none;
+}
+
+.cbneo-card-drop-eligible {
+    outline: 1px dashed var(--interactive-accent);
+    outline-offset: -2px;
+}
+
+.cbneo-card-drop-hover,
+.cbneo-card-drop-blocked {
+    outline-width: 2px;
+    outline-style: solid;
+    outline-offset: -2px;
+}
+
+.cbneo-card-drop-blocked {
+    outline-color: var(--text-error);
+}
+
+.cbneo-card-drag-status:not(:empty) {
+    position: absolute;
+    inset-inline: var(--size-4-3);
+    inset-block-end: var(--size-4-3);
+    z-index: 1;
+    padding: var(--size-4-2) var(--size-4-3);
+    background: var(--background-primary);
+    border: var(--border-width) solid var(--background-modifier-border);
+    border-radius: var(--radius-s);
+    pointer-events: none;
 }
 
 .cbneo-view .card-board-card {
@@ -255,6 +293,10 @@
 
 .cbneo-label {
     min-width: 0;
+}
+
+.cbneo-view .card-board-card-title {
+    user-select: text;
 }
 
 .cbneo-card-body > .cbneo-row .card-board-card-title {

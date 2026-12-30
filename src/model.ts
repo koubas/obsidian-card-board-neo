@@ -1,5 +1,5 @@
 import * as Equal from 'effect/Equal';
-import type { Edit } from './edits';
+import { type Edit, staleCardMove } from './edits';
 import type { Task } from './markdown';
 import { defaultSettings, type GlobalSettings, type Settings } from './settings';
 import { type ChangeError, changeSettings, type SettingsChange } from './settings-change';
@@ -210,6 +210,12 @@ export function update(model: Model, msg: Msg): Transition {
         case 'TaskEditRequested': {
             const { task, edit } = msg;
             const target = { path: task.path, line: edit.type === 'toggle' ? edit.line : task.line };
+            if (edit.type === 'move') {
+                const board = model.settings.boardConfigs.find((item) => item.id === edit.board.id);
+                if (!Equal.equals(board, edit.board) || edit.today !== model.today) {
+                    return [model, { type: 'Reject', error: staleCardMove }];
+                }
+            }
             if (isPending(model, target.path, target.line)) {
                 return [
                     model,

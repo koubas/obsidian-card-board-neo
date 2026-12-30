@@ -39,7 +39,7 @@ export function highlight(task: Task, today: string): 'critical' | 'important' |
     return task.due < today ? 'critical' : 'good';
 }
 
-function boardFilter(board: Board): (task: Task) => boolean {
+export function boardFilter(board: Board): (task: Task) => boolean {
     const paths = board.filters.filter((f) => f.tag !== 'tagFilter');
     const tags = board.filters.filter((f) => f.tag === 'tagFilter');
     const allow = board.filterPolarity === 'Allow';

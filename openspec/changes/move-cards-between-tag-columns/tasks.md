@@ -13,27 +13,27 @@ Complete stage 1 as a separate commit in this PR before starting stage 2. See th
 
 ## 2. Stage 2: Plan tag moves
 
-- [ ] 2.1 Implement the pure tag transformation using token spans. In `tests/edits.test.ts`, compare exact output for repeated and mixed-case tags, an existing target, links, code, comments, mixed date formats, block IDs and mixed CRLF/LF.
-- [ ] 2.2 Implement `planCardMove` in `src/card-move.ts`. In `tests/card-move.test.ts`, cover exact nested tags, Untagged in both directions, equivalent tags, collapsed columns and unsupported endpoints.
-- [ ] 2.3 Recalculate membership for the candidate. Verify that inherited tags, matching children, completion and filters block ineffective moves, while a move from one of several columns preserves unrelated memberships.
-- [ ] 2.4 Collect the exact removals for Untagged. Verify one token needs no prompt, multiple occurrences include every hidden tag in source order, and blocked moves never request confirmation.
+- [x] 2.1 Implement the pure tag transformation using token spans. In `tests/edits.test.ts`, compare exact output for repeated and mixed-case tags, an existing target, links, code, comments, mixed date formats, block IDs and mixed CRLF/LF.
+- [x] 2.2 Implement `planCardMove` in `src/card-move.ts`. In `tests/card-move.test.ts`, cover exact nested tags, Untagged in both directions, equivalent tags, collapsed columns and unsupported endpoints.
+- [x] 2.3 Recalculate membership for the candidate. Verify that inherited tags, matching children, completion and filters block ineffective moves, while a move from one of several columns preserves unrelated memberships.
+- [x] 2.4 Collect the exact removals for Untagged. Verify one token needs no prompt, multiple occurrences include every hidden tag in source order, and blocked moves never request confirmation.
 
 ## 3. Stage 2: Save a single guarded edit
 
-- [ ] 3.1 Extend `Edit` and handle the move through `TaskEditRequested`. Test `update` for changed board definitions, a pending parent line and one `WriteTask` for an accepted move.
-- [ ] 3.2 Recheck the plan and approval inside `Vault.process`. Use `tests/services.ts` to change the parent, property tags or child tags after planning. Verify stale moves preserve the current note, including tags added during confirmation.
-- [ ] 3.3 Test the runtime with a delayed or failed write. Verify a duplicate request cannot write twice, failure refreshes the note and permits retry, and a queued callback after unload cannot edit Markdown.
-- [ ] 3.4 Round-trip a successful move through the writer, `parseTasks` and `buildBoard`. Verify one note edit, no settings write, correct placements on two boards and automatic ordering.
+- [x] 3.1 Extend `Edit` and handle the move through `TaskEditRequested`. Test `update` for changed board definitions, a pending parent line and one `WriteTask` for an accepted move.
+- [x] 3.2 Recheck the plan and approval inside `Vault.process`. Use `tests/services.ts` to change the parent, property tags or child tags after planning. Verify stale moves preserve the current note, including tags added during confirmation.
+- [x] 3.3 Test the runtime with a delayed or failed write. Verify a duplicate request cannot write twice, failure refreshes the note and permits retry, and a queued callback after unload cannot edit Markdown.
+- [x] 3.4 Round-trip a successful move through the writer, `parseTasks` and `buildBoard`. Verify one note edit, no settings write, correct placements on two boards and automatic ordering.
 
 ## 4. Stage 2: Connect the board controls
 
-- [ ] 4.1 Add the card handle, keyboard and tap access, and **Move to column** in the context menu. Verify each entry point offers the same eligible destinations and explains blocked moves.
-- [ ] 4.2 Connect native drag events in `src/ui/card-drag.ts` and style the feedback in `styles.css`. Check an empty column accepts drops and hovering, cancelling or dropping on an invalid target leaves the note untouched.
-- [ ] 4.3 Route both entry points through the same confirmation and submission logic. Verify the dialog lists hidden tags, dismissal sends no edit, and accepting sends only the reviewed change.
-- [ ] 4.4 Clear the drag on redraw, drop, cancellation and unload. Check two views, switching boards, editor drags, text selection, links, checkboxes and header/tab reordering for interference.
-- [ ] 4.5 Update **Working with cards** and **Boards and filters** in `README.md`. Check the examples against the supported columns, menu, protected tags, confirmation and automatic sorting.
+- [x] 4.1 Add the card handle, keyboard and tap access, and **Move to column** in the context menu. Verify each entry point offers the same eligible destinations and explains blocked moves.
+- [x] 4.2 Connect native drag events in `src/ui/card-drag.ts` and style the feedback in `styles.css`. Check an empty column accepts drops and hovering, cancelling or dropping on an invalid target leaves the note untouched.
+- [x] 4.3 Route both entry points through the same confirmation and submission logic. Verify the dialog lists hidden tags, dismissal sends no edit, and accepting sends only the reviewed change.
+- [x] 4.4 Clear the drag on redraw, drop, cancellation and unload. Check two views, switching boards, editor drags, text selection, links, checkboxes and header/tab reordering for interference.
+- [x] 4.5 Update **Working with cards** and **Boards and filters** in `README.md`. Check the examples against the supported columns, menu, protected tags, confirmation and automatic sorting.
 
 ## 5. Stage 2: Verify the integrated feature
 
-- [ ] 5.1 Build the test vault with `npm --prefix ../.. run build` and launch `../../obsidian`. Move a card visible in two columns, check both views and the source note, then repeat with an unsaved editor change and verify the move is rejected.
-- [ ] 5.2 Run `npm run check` on the complete change and resolve any lint, formatting, OpenSpec, test, type or build failures.
+- [x] 5.1 Build the test vault with `npm --prefix ../.. run build` and launch `../../obsidian`. Move a card visible in two columns, check both views and the source note, then repeat with an unsaved editor change and verify the move is rejected.
+- [x] 5.2 Run `npm run check` on the complete change and resolve any lint, formatting, OpenSpec, test, type or build failures.

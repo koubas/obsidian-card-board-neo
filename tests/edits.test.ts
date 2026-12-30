@@ -1,7 +1,8 @@
 import { assert, describe, expect, test } from 'vitest';
+import { planCardMove } from '../src/card-move';
 import { completionMarker, type Edit, editMarkdown } from '../src/edits';
 import { parseTasks, type Task } from '../src/markdown';
-import { type CompletionFormat, defaultSettings, type GlobalSettings } from '../src/settings';
+import { type CompletionFormat, defaultSettings, type GlobalSettings, newBoard } from '../src/settings';
 import { defaultDataview } from '../src/task-line';
 
 const now = new Date('2026-03-24T11:35:12Z');
@@ -160,5 +161,66 @@ describe('safe editing', () => {
                 },
             );
         }
+    });
+});
+
+describe('moving inline tags', () => {
+    const board = newBoard('moves', 'Moves', 'tag', settings.defaultColumnNames);
+    board.columns.push(
+        { kind: 'namedTag', tag: 'todo', name: 'Todo', collapsed: false },
+        { kind: 'namedTag', tag: 'doing', name: 'Doing', collapsed: false },
+    );
+    const move = { board, from: 3, to: 4, today: '2026-03-26' };
+
+    test('replaces only real tags, preserving literal Markdown, metadata and mixed line endings', () => {
+        const prefix =
+            '# Work\r\n- [ ] Ship  `#todo` [[Page|#todo]] [read #todo](https://a/b) %% #todo %% <!-- #todo -->';
+        const suffix =
+            ' @due(2026-03-01) 📅 2026-03-02 [due:: 2026-03-03]  ^ship  \n  - [ ] Child #other\r\nNext';
+        const raw = `${prefix}\t#ToDo  #work #TODO${suffix}`;
+        const [task] = parseTasks('A.md', raw);
+        assert(task);
+        const plan = planCardMove(move, task);
+        assert(plan.type === 'Ready');
+        expect(apply(raw, task, plan.edit, settings)).toBe(`${prefix}\t#doing  #work${suffix}`);
+    });
+
+    test('preserves reference links, link titles after parenthesized URLs and continued comments', () => {
+        const tail = ' [read #todo][guide] [read](https://a/b(c) "guide #todo") <!-- #todo\ncontinued -->';
+        const raw = `- [ ] Ship #todo${tail}\n\n[guide]: https://a/b`;
+        const [task] = parseTasks('A.md', raw);
+        assert(task);
+        const plan = planCardMove(move, task);
+        assert(plan.type === 'Ready');
+        expect(apply(raw, task, plan.edit, settings)).toBe(raw.replace('Ship #todo', 'Ship #doing'));
+    });
+
+    test.each([
+        ['- [ ] Ship #todo #Doing #TODO', '- [ ] Ship #Doing'],
+        ['- [ ] #TODO Ship #Doing', '- [ ] Ship #Doing'],
+        ['- [ ] #todo, Ship #Doing', '- [ ] , Ship #Doing'],
+    ])('retains the original destination token and only removes the source (%s)', (raw, expected) => {
+        const [task] = parseTasks('A.md', raw);
+        assert(task);
+        const plan = planCardMove(move, task);
+        assert(plan.type === 'Ready');
+        expect(apply(raw, task, plan.edit, settings)).toBe(expected);
+    });
+
+    test('requires approval for exactly the repeated removals in order', () => {
+        const raw = '- [ ] Ship #todo #work #TODO ^ship';
+        const [task] = parseTasks('A.md', raw);
+        assert(task);
+        const plan = planCardMove({ ...move, to: 0 }, task);
+        assert(plan.type === 'NeedsConfirmation');
+        for (const approvedRemovals of [undefined, ['#todo', '#work'], ['#TODO', '#work', '#todo']]) {
+            expect(editMarkdown(raw, task, { ...plan.edit, approvedRemovals }, settings, now)).toMatchObject({
+                ok: false,
+                error: { _tag: 'StaleCardMove' },
+            });
+        }
+        expect(apply(raw, task, { ...plan.edit, approvedRemovals: plan.removals }, settings)).toBe(
+            '- [ ] Ship ^ship',
+        );
     });
 });

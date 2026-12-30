@@ -1,17 +1,27 @@
+import * as Equal from 'effect/Equal';
+import { type CardMoveEdit, planCardMove } from './card-move';
 import { isDate, timestamp } from './dates';
 import { type ParseOptions, parseTasks, type Task } from './markdown';
 import type { GlobalSettings } from './settings';
 import { defaultDataview, setMarker, type TaskLine, taskPrefix } from './task-line';
 
 export type Edit =
-    { type: 'toggle'; line: number } | { type: 'due'; date: string | null } | { type: 'delete' };
+    | { type: 'toggle'; line: number }
+    | { type: 'due'; date: string | null }
+    | { type: 'delete' }
+    | CardMoveEdit;
 
-export type EditError = { _tag: 'StaleTask' | 'InvalidDueDate'; message: string };
+export type EditError = { _tag: 'StaleTask' | 'InvalidDueDate' | 'StaleCardMove'; message: string };
 export type EditResult = { ok: true; markdown: string } | { ok: false; error: EditError };
 
 export const staleTask: EditError = {
     _tag: 'StaleTask',
     message: 'This task changed in the note. Review the refreshed card and try again.',
+};
+
+export const staleCardMove: EditError = {
+    _tag: 'StaleCardMove',
+    message: 'This move is no longer available. Review the refreshed board and try again.',
 };
 
 export function completionMarker(now: Date, settings: GlobalSettings, dataview = defaultDataview): string {
@@ -83,6 +93,16 @@ export function editMarkdown(
     }
 
     switch (edit.type) {
+        case 'move': {
+            const plan = planCardMove(edit, current, options.completionField);
+            if (plan.type === 'Blocked' || plan.type === 'NoChange' || plan.edit.raw !== edit.raw) {
+                return { ok: false, error: staleCardMove };
+            }
+            const required = plan.type === 'NeedsConfirmation' ? plan.removals : undefined;
+            if (!Equal.equals(required, edit.approvedRemovals)) return { ok: false, error: staleCardMove };
+            replaceLine(lines, current.line, plan.edit.raw);
+            break;
+        }
         case 'delete':
             replaceLine(lines, current.line, `<del>${current.raw}</del>`);
             break;

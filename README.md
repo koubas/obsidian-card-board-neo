@@ -47,6 +47,8 @@ Top-level tasks start at the beginning of a line with `-`, `*`, or `+` and a `[ 
 
 - Check a task or subtask to update its source note. With `@autocomplete(true)`, checking the last unfinished subtask completes the parent. Reopening a subtask leaves the parent as it was.
 - Use the calendar button or **Edit due date** in the card’s context menu. Type `YYYY-MM-DD`, pick a day, or clear the date. The dialog previews matching columns.
+- Drag the card’s grip to a highlighted column, or click, tap, or press Enter on the grip to open **Move to column**. The card’s context menu offers the same action. Moving from `#todo` to `#doing` replaces `#todo` on the main task line and keeps other tags.
+- Moving from **Untagged** adds the destination tag. Moving to **Untagged** clears the main task’s inline tags. If more than one tag occurrence would be removed, the dialog lists every removal, including hidden tags, before saving.
 - Click the file name to open the note at the task line. Use the usual page-preview modifier while hovering over the source or a wiki link. Click a tag to search the vault.
 - **Delete card** asks for confirmation, then wraps the parent line in `<del>…</del>`. Remove those tags in the note to restore the card.
 
@@ -65,7 +67,9 @@ Drag board tabs and column headers to reorder them. Click a column header to col
 - **Untagged:** tasks without tags on the parent or subtasks.
 - **Completed:** the most recent completions that belong to this board. The default limit is 10.
 
-You can mix column types and show a task in several columns. A tag column considers a parent finished when all its matching subtasks are complete. A card moves to Completed only when it is finished for every matching column. Columns sort automatically; drag the headers to change column order. To move a card, change its deadline or edit its tags in the source.
+You can mix column types and show a task in several columns. Direct card moves work within one board view between expanded exact-tag columns (for example `status/doing`) and **Untagged**. Date columns, **Undated**, **Other tags**, **Completed**, and prefix queries like `status/` are not move destinations or sources. A move is blocked if a note property or subtask tag would keep the card in the source, or if the board’s filters or the destination’s completion rules would keep it out. Note properties and subtasks are preserved.
+
+A tag column considers a parent finished when all its matching subtasks are complete. A card moves to Completed only when it is finished for every matching column. Cards sort automatically after a move; dropping a card does not set its position. Drag the headers to change column order.
 
 An **Allow** filter requires a match in each configured group: files/folders and tags. A **Deny** filter excludes a task on any match. Tag scope can target parents, subtasks, or both. Hiding filter or column tags only affects exact tags displayed on cards.
 

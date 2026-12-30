@@ -32,11 +32,16 @@ type Token = { start: number; end: number } & (
 
 // Consume Markdown spans first, so examples in code and link labels stay literal
 // even when we later remove a date from the same line.
-const spans = /(`+).*?\1|\[\[.*?\]\]|\[[^\]]*\]\([^)]*\)|%%.*?%%|<!--.*?-->/g;
+const spans = /(`+).*?\1|\[\[.*?\]\]|%%(?:.*?%%|.*$)|<!--(?:.*?-->|.*$)/;
+const linkLabel = /\[(?:\\.|[^[\]\\]|\[[^[\]]*\])*\]/;
+const linkAddress = /(?:\((?:\\.|[^()\\]|\([^()]*\))*\)|\[[^\]]*\])/;
 const metadata =
     /(?:@(?:due|completed|autocomplete)\([^()\s]+\)|\[[^[\]]+?::[ \t]*\d{4}-\d\d-\d\d\]|[📅✅][ \t]*\d{4}-\d\d-\d\d)(?=\s|$)/u;
 const hashtag = /#[\p{L}\p{N}\p{M}\p{S}_/\-\u200d]+/u;
-const pattern = new RegExp(`${spans.source}|(?<!\\S)(?<token>${metadata.source}|${hashtag.source})`, 'gu');
+const pattern = new RegExp(
+    `${spans.source}|${linkLabel.source}${linkAddress.source}|(?<!\\S)(?<token>${metadata.source}|${hashtag.source})`,
+    'gu',
+);
 
 export function tokens(raw: string, field: string): Token[] {
     const found: Token[] = [];
@@ -98,6 +103,32 @@ export function setMarker(raw: string, type: 'due' | 'completed', value: string,
         tokens(raw, field).filter((token) => token.kind === type),
     );
     return value ? appendToken(clean, value) : clean;
+}
+
+/** A null endpoint represents Untagged. Keep token spans relative to the task text. */
+export function moveInlineTags(raw: string, from: string | null, to: string | null, field: string) {
+    const prefix = taskPrefix.exec(raw)?.[0] ?? '';
+    const content = raw.slice(prefix.length);
+    const tags = tokens(content.replace(blockId, ''), field).filter((token) => token.kind === 'tag');
+    const removeTags = (remove: Token[]) => {
+        const remaining = withoutTokens(content, remove);
+        // Keep the checkbox separator when the first token begins the task text.
+        return prefix + (remove[0]?.start === 0 ? remaining.replace(/^[ \t]/, '') : remaining);
+    };
+
+    if (to === null) return { raw: removeTags(tags), removals: tags.map((tag) => `#${tag.value}`) };
+    if (from === null) return { raw: appendToken(raw, `#${to}`), removals: [] };
+    const source = tags.filter((tag) => tag.value.toLowerCase() === from.toLowerCase());
+    const first = source[0];
+    if (!first) return { raw, removals: [] };
+    if (tags.some((tag) => tag.value.toLowerCase() === to.toLowerCase())) {
+        return { raw: removeTags(source), removals: [] };
+    }
+    const remaining = withoutTokens(content, source.slice(1));
+    return {
+        raw: `${prefix}${remaining.slice(0, first.start)}#${to}${remaining.slice(first.end)}`,
+        removals: [],
+    };
 }
 
 export function parseLine(
