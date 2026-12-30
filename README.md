@@ -119,6 +119,18 @@ npm run check
 
 The compiler runs through the `typescript7` npm alias. `typescript` 6 is installed for the peer dependency of `typescript-eslint`. The `minimatch` override is limited to the old 9.x dependency of `eslint-plugin-n`. These are development tools. The plugin uses Obsidian’s native `ItemView`, `MarkdownRenderer`, `Modal`, `Menu`, and settings components at runtime.
 
+### OpenSpec
+
+We use [OpenSpec](https://github.com/Fission-AI/OpenSpec) for new changes. The [project configuration](openspec/config.yaml) limits specs to behavior introduced or changed by a proposal.
+
+`npm ci` installs the project CLI. To use the optional agent skills, run this once from the repository root, replacing `opencode` with [your tool ID](https://github.com/Fission-AI/OpenSpec/blob/v2.5.0/docs-lab/reference/supported-tools.md#support-matrix):
+
+```sh
+npx openspec init --scope global --tools opencode
+```
+
+The skills are shared across projects on your machine. Run `npx openspec update` to refresh them after a CLI upgrade. Use `npx openspec validate --all --strict` to check changes and specs with the project CLI.
+
 ### Releases
 
 GitHub Actions runs `npm run check` on pull requests and pushes to `main`. Download the `card-board-neo` artifact to try a build.

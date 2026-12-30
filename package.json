@@ -6,7 +6,7 @@
     "license": "MIT",
     "type": "module",
     "engines": {
-        "node": "^22.18.0 || ^24.0.0 || >=26.0.0"
+        "node": "^22.20.0 || ^24.0.0 || >=26.0.0"
     },
     "allowScripts": {
         "esbuild": false
@@ -29,6 +29,7 @@
     },
     "devDependencies": {
         "@biomejs/biome": "2.6.12",
+        "@fission-ai/openspec": "^2.5.0",
         "@types/node": "^24.19.5",
         "esbuild": "^0.28.2",
         "eslint": "^9.39.0",

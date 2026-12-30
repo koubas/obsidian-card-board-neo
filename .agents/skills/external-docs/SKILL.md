@@ -12,6 +12,7 @@ description: |-
     - Moment
     - Obsidian
     - OpenCode
+    - OpenSpec
     - Playwright
     - TypeScript
 ---
@@ -54,5 +55,6 @@ Entry format:
 - [Moment](./reference-moment.md)
 - [Obsidian](./reference-obsidian.md)
 - [OpenCode](./reference-opencode.md)
+- [OpenSpec](./reference-openspec.md)
 - [Playwright](./reference-playwright.md)
 - [TypeScript](./reference-typescript.md)
