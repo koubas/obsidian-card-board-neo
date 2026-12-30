@@ -4,12 +4,12 @@ Complete stage 1 as a separate commit in this PR before starting stage 2. See th
 
 ## 1. Stage 1: Refactor placement, editing and rendering
 
-- [ ] 1.1 Extract single-task placement in `src/board.ts` and reuse it in `buildBoard` and `DueDialog`. In `tests/board.test.ts`, verify matching columns for overlapping tags and dates, filters and completion through subtasks.
-- [ ] 1.2 Retain property tags separately on `Task`. In `tests/markdown.test.ts`, verify the same tag can come from the parent, properties and a child simultaneously, including the existing fallback for malformed YAML.
-- [ ] 1.3 Share parse options between the note reader and writer. Verify with a fake YAML parser that the current task read during a write includes the same property tags as the indexed task.
-- [ ] 1.4 Extract snapshot lookup, token editing and line replacement in `src/edits.ts` and `src/task-line.ts`. Run `tests/edits.test.ts` and `tests/task-update.test.ts` to verify existing edits, conflict handling and line endings.
-- [ ] 1.5 Extract column rendering in `BoardView` and return the card element from `renderCard`. Check empty lists, pagination, scroll restoration, due date previews and header/tab reordering in Obsidian.
-- [ ] 1.6 Run `npm run check` and review the refactoring diff for unchanged user behavior before adding move actions.
+- [x] 1.1 Extract single-task placement in `src/board.ts` and reuse it in `buildBoard` and `DueDialog`. In `tests/board.test.ts`, verify matching columns for overlapping tags and dates, filters and completion through subtasks.
+- [x] 1.2 Retain property tags separately on `Task`. In `tests/markdown.test.ts`, verify the same tag can come from the parent, properties and a child simultaneously, including the existing fallback for malformed YAML.
+- [x] 1.3 Share parse options between the note reader and writer. Verify with a fake YAML parser that the current task read during a write includes the same property tags as the indexed task.
+- [x] 1.4 Extract snapshot lookup, token editing and line replacement in `src/edits.ts` and `src/task-line.ts`. Run `tests/edits.test.ts` and `tests/task-update.test.ts` to verify existing edits, conflict handling and line endings.
+- [x] 1.5 Extract column rendering in `BoardView` and return the card element from `renderCard`. Check empty lists, pagination, scroll restoration, due date previews and header/tab reordering in Obsidian.
+- [x] 1.6 Run `npm run check` and review the refactoring diff for unchanged user behavior before adding move actions.
 
 ## 2. Stage 2: Plan tag moves
 

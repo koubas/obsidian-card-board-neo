@@ -135,29 +135,8 @@ export class BoardView extends ItemView implements HoverParent {
         const container = root.createDiv('card-board-columns');
         const draggable = reorderList((from, to) => this.moveColumn(board, from, to));
         lanes.forEach((lane, i) => {
-            const column = container.createEl('section', { cls: 'card-board-column' });
-            column.toggleClass('collapsed', lane.column.collapsed);
-            const header = column.createDiv('cbneo-column-header');
-            draggable(header, i, column);
-            const title = header.createEl('button', {
-                cls: 'cbneo-column-toggle',
-                attr: { type: 'button', 'aria-expanded': !lane.column.collapsed },
-            });
-            setIcon(title, lane.column.collapsed ? 'chevron-right' : 'chevron-down');
-            title.createSpan({ cls: 'cbneo-column-name', text: lane.column.name });
-            title.createSpan({ cls: 'cbneo-count', text: String(lane.tasks.length) });
-            title.addEventListener('click', () => {
-                this.plugin.send({
-                    type: 'SettingsChangeRequested',
-                    change: { type: 'ToggleColumn', boardId: board.id, index: i, name: lane.column.name },
-                });
-            });
-            const menu = (event: MouseEvent) => this.columnMenu(board, i, event);
-            iconButton(header, 'ellipsis', 'Column options', menu);
-            header.addEventListener('contextmenu', menu);
-            if (!lane.column.collapsed) {
-                this.cards(column, lane, board, today, hidden, positions.get(lane.column.name) ?? 0);
-            }
+            const list = this.renderColumn(container, lane, board, i, draggable);
+            if (list) this.cards(list, lane, board, today, hidden, positions.get(lane.column.name) ?? 0);
         });
         iconButton(container, 'plus', 'Add column', () => this.editColumn(board)).addClass(
             'cbneo-add-column',
@@ -261,18 +240,49 @@ export class BoardView extends ItemView implements HoverParent {
         tabs.querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     }
 
-    private cards(
+    private renderColumn(
         container: HTMLElement,
+        lane: Lane,
+        board: Board,
+        index: number,
+        draggable: ReturnType<typeof reorderList>,
+    ) {
+        const { name, collapsed } = lane.column;
+        const column = container.createEl('section', { cls: 'card-board-column' });
+        column.toggleClass('collapsed', collapsed);
+        const header = column.createDiv('cbneo-column-header');
+        draggable(header, index, column);
+        const title = header.createEl('button', {
+            cls: 'cbneo-column-toggle',
+            attr: { type: 'button', 'aria-expanded': !collapsed },
+        });
+        setIcon(title, collapsed ? 'chevron-right' : 'chevron-down');
+        title.createSpan({ cls: 'cbneo-column-name', text: name });
+        title.createSpan({ cls: 'cbneo-count', text: String(lane.tasks.length) });
+        title.addEventListener('click', () => {
+            this.plugin.send({
+                type: 'SettingsChangeRequested',
+                change: { type: 'ToggleColumn', boardId: board.id, index, name },
+            });
+        });
+        const menu = (event: MouseEvent) => this.columnMenu(board, index, event);
+        iconButton(header, 'ellipsis', 'Column options', menu);
+        header.addEventListener('contextmenu', menu);
+        if (collapsed) return;
+        return column.createEl('ul', {
+            cls: 'card-board-column-list',
+            attr: { 'data-column': name, 'aria-label': name },
+        });
+    }
+
+    private cards(
+        list: HTMLElement,
         lane: Lane,
         board: Board,
         today: string,
         hidden: Set<string>,
         scroll: number,
     ) {
-        const list = container.createEl('ul', {
-            cls: 'card-board-column-list',
-            attr: { 'data-column': lane.column.name, 'aria-label': lane.column.name },
-        });
         if (!lane.tasks.length) {
             list.createEl('li', { cls: 'cbneo-no-cards', text: 'No tasks' });
             return;

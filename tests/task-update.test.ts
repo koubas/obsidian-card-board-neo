@@ -1,5 +1,7 @@
 import { assert, expect, test, vi } from 'vitest';
-import { staleTask } from '../src/edits';
+import * as Effect from 'effect/Effect';
+import { findCurrentTask, staleTask } from '../src/edits';
+import { readNote } from '../src/index-effects';
 import { parseTasks } from '../src/markdown';
 import { initialModel, type Input, isPending, update } from '../src/model';
 import { createRuntime } from '../src/runtime';
@@ -29,6 +31,32 @@ test('a checkbox click describes a single write; success and conflict both clear
     });
     expect(failed.pendingEdits).toEqual([]);
     expect(commands).toContainEqual({ type: 'Reject', error: staleTask });
+});
+
+test('indexing and the write callback use the same note parse options', async () => {
+    const services = testServices();
+    const raw = '---\ntags: [work]\n---\n- [ ] Ship #work';
+    const parseYaml = vi.fn(() => ({ tags: ['work'] }));
+    services.notes.read = async () => raw;
+    services.notes.options = () => ({ parseYaml, fileDate: '2026-03-28' });
+    const app = createRuntime(services);
+    const settings = app.model.settings.globalSettings;
+    const result = await Effect.runPromise(readNote(services.notes, 'A.md', settings));
+    assert(result.type === 'NoteRead');
+    const [task] = result.tasks;
+    assert(task);
+    expect(task.propertyTags).toEqual(['work']);
+    expect(findCurrentTask(raw, task, services.notes.options(task.path, settings))).toEqual(task);
+    parseYaml.mockClear();
+    vi.mocked(services.writer.process).mockImplementation(async (_path, transform) => {
+        expect(parseYaml).not.toHaveBeenCalled();
+        const edited = transform(raw);
+        expect(parseYaml).toHaveBeenCalledExactlyOnceWith('tags: [work]');
+        expect(edited).toBe(`${raw} @due(none)`);
+        return edited;
+    });
+    await app.dispatch({ type: 'TaskEditRequested', task, edit: { type: 'due', date: null } });
+    await app.dispose();
 });
 
 test('a second click during a slow write cannot toggle the same line twice', async () => {

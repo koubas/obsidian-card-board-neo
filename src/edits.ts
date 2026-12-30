@@ -1,15 +1,7 @@
 import { isDate, timestamp } from './dates';
-import { parseTasks, type Task } from './markdown';
+import { type ParseOptions, parseTasks, type Task } from './markdown';
 import type { GlobalSettings } from './settings';
-import {
-    blockId,
-    type DataviewOptions,
-    defaultDataview,
-    type TaskLine,
-    taskPrefix,
-    tokens,
-    withoutTokens,
-} from './task-line';
+import { defaultDataview, setMarker, type TaskLine, taskPrefix } from './task-line';
 
 export type Edit =
     { type: 'toggle'; line: number } | { type: 'due'; date: string | null } | { type: 'delete' };
@@ -50,17 +42,14 @@ function dueMarker(date: string | null, settings: GlobalSettings, fileDate: stri
     }
 }
 
-function setMarker(
-    line: string,
-    type: 'due' | 'completed',
-    value: string,
-    dataview: DataviewOptions,
-): string {
-    const remove = tokens(line, dataview.field).filter((token) => token.kind === type);
-    const clean = withoutTokens(line, remove);
-    if (!value) return clean;
-    const index = clean.match(blockId)?.index ?? clean.trimEnd().length;
-    return `${clean.slice(0, index)} ${value}${clean.slice(index)}`;
+export function findCurrentTask(markdown: string, snapshot: Task, options: ParseOptions): Task | undefined {
+    const current = parseTasks(snapshot.path, markdown, options).find((task) => task.line === snapshot.line);
+    return current?.raw === snapshot.raw ? current : undefined;
+}
+
+/** Keep the original line terminator for each line, including mixed CRLF and LF. */
+function replaceLine(lines: string[], line: number, value: string) {
+    lines[line] = value + (lines[line]?.endsWith('\r') ? '\r' : '');
 }
 
 /** Re-parse the current text inside Vault.process. Never patch a stale line by number alone. */
@@ -71,31 +60,31 @@ export function editMarkdown(
     settings: GlobalSettings,
     now: Date,
     dataview = defaultDataview,
+    options: ParseOptions = { fileDate: snapshot.fileDate, completionField: dataview.field },
 ): EditResult {
-    const current = parseTasks(snapshot.path, markdown, {
-        fileDate: snapshot.fileDate,
-        completionField: dataview.field,
-    }).find((task) => task.line === snapshot.line);
-    if (!current || current.raw !== snapshot.raw) return { ok: false, error: staleTask };
+    const current = findCurrentTask(markdown, snapshot, options);
+    if (!current) return { ok: false, error: staleTask };
 
-    // Keep the original line terminator for each line, including mixed CRLF and LF.
     const lines = markdown.split('\n');
-    function replace(task: TaskLine, value: string) {
-        lines[task.line] = value + (lines[task.line]?.endsWith('\r') ? '\r' : '');
-    }
     function toggle(task: TaskLine) {
         const raw = task.raw.replace(taskPrefix, (prefix: string) =>
             prefix.replace(/\[[ xX]\]/, task.done ? '[ ]' : '[x]'),
         );
-        replace(
-            task,
-            setMarker(raw, 'completed', task.done ? '' : completionMarker(now, settings, dataview), dataview),
+        replaceLine(
+            lines,
+            task.line,
+            setMarker(
+                raw,
+                'completed',
+                task.done ? '' : completionMarker(now, settings, dataview),
+                dataview.field,
+            ),
         );
     }
 
     switch (edit.type) {
         case 'delete':
-            replace(current, `<del>${current.raw}</del>`);
+            replaceLine(lines, current.line, `<del>${current.raw}</del>`);
             break;
         case 'due':
             if (edit.date !== null && !isDate(edit.date)) {
@@ -104,9 +93,15 @@ export function editMarkdown(
                     error: { _tag: 'InvalidDueDate', message: 'Enter a valid date in YYYY-MM-DD format.' },
                 };
             }
-            replace(
-                current,
-                setMarker(current.raw, 'due', dueMarker(edit.date, settings, current.fileDate), dataview),
+            replaceLine(
+                lines,
+                current.line,
+                setMarker(
+                    current.raw,
+                    'due',
+                    dueMarker(edit.date, settings, current.fileDate),
+                    dataview.field,
+                ),
             );
             break;
         case 'toggle': {

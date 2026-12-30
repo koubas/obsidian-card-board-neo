@@ -87,6 +87,19 @@ export function withoutTokens(raw: string, remove: Token[]): string {
     return result + raw.slice(start);
 }
 
+export function appendToken(raw: string, value: string): string {
+    const index = raw.match(blockId)?.index ?? raw.trimEnd().length;
+    return `${raw.slice(0, index)} ${value}${raw.slice(index)}`;
+}
+
+export function setMarker(raw: string, type: 'due' | 'completed', value: string, field: string): string {
+    const clean = withoutTokens(
+        raw,
+        tokens(raw, field).filter((token) => token.kind === type),
+    );
+    return value ? appendToken(clean, value) : clean;
+}
+
 export function parseLine(
     raw: string,
     line: number,

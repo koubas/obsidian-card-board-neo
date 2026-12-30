@@ -213,4 +213,5 @@ export function renderCard(parent: HTMLElement, task: Task, ctx: CardContext) {
         );
         menu.showAtMouseEvent(event);
     });
+    return card;
 }

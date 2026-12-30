@@ -86,6 +86,26 @@ function placement(task: Task, column: Column, today: string, named: string[]): 
     }
 }
 
+export function taskPlacement(board: Board, today: string): (task: Task) => number[] {
+    const named = board.columns.flatMap((column) => (column.kind === 'namedTag' ? [column.tag] : []));
+    const completed = board.columns.findIndex((column) => column.kind === 'completed');
+    const allowed = boardFilter(board);
+    return (task) => {
+        const indices: number[] = [];
+        if (!allowed(task)) return indices;
+        let belongs = false;
+        for (const [index, column] of board.columns.entries()) {
+            const result = placement(task, column, today, named);
+            if (result === 'outside') continue;
+            belongs = true;
+            if (result === 'open') indices.push(index);
+        }
+        // An unchecked parent may be finished if all its matching subtasks are done.
+        if (belongs && !indices.length && completed !== -1) indices.push(completed);
+        return indices;
+    };
+}
+
 const byTitle = new Intl.Collator(undefined, { sensitivity: 'accent' });
 
 function completion(task: Task): number {
@@ -95,25 +115,9 @@ function completion(task: Task): number {
 
 export function buildBoard(board: Board, tasks: Iterable<Task>, today: string): Lane[] {
     const lanes: Lane[] = board.columns.map((column) => ({ column, tasks: [] }));
-    const named = board.columns.flatMap((column) => (column.kind === 'namedTag' ? [column.tag] : []));
-    const completed = lanes.find((lane) => lane.column.kind === 'completed');
-    const allowed = boardFilter(board);
+    const place = taskPlacement(board, today);
     for (const task of tasks) {
-        if (!allowed(task)) continue;
-        let belongs = false;
-        let placed = false;
-        for (const lane of lanes) {
-            const result = placement(task, lane.column, today, named);
-            if (result === 'outside') continue;
-            belongs = true;
-            if (result === 'open') {
-                lane.tasks.push(task);
-                placed = true;
-            }
-        }
-        // A parent may be finished for this particular board even if it is
-        // unchecked, e.g. all children matching this board's tags are done.
-        if (belongs && !placed) completed?.tasks.push(task);
+        for (const index of place(task)) lanes[index]?.tasks.push(task);
     }
 
     for (const { column, tasks: cards } of lanes) {

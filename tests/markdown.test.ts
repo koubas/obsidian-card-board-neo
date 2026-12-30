@@ -95,6 +95,7 @@ describe('Markdown tasks', () => {
                 line: 16,
                 subtasks: [],
                 tags: [],
+                propertyTags: [],
                 notes: '```md\n- [ ] Literal\n```',
             },
         ]);
@@ -103,7 +104,7 @@ describe('Markdown tasks', () => {
     test('merges note properties with parent and child tags, retaining original case', () => {
         const [task] = parseTasks(
             'Note.md',
-            '\n---\ntags: [work, other]\n---\n- [ ] Title #work #work #Status/🔥Active\n  - [ ] Sub #café',
+            '\n---\ntags: [work, other]\n---\n- [ ] Title #work #work #Status/🔥Active\n  - [ ] Sub #café #work',
             {
                 parseYaml: (yaml) => {
                     expect(yaml).toBe('tags: [work, other]');
@@ -113,9 +114,11 @@ describe('Markdown tasks', () => {
         );
         assert(task);
         expect(task.line).toBe(4);
+        expect(task.propertyTags).toEqual(['work', 'other']);
+        expect(task.inlineTags).toEqual(['work', 'Status/🔥Active']);
         expect(task.tags).toEqual(['Status/🔥Active', 'other', 'work']);
         expect(task.subtasks[0]?.tags).toEqual(['café', 'other', 'work']);
-        expect(task.subtasks[0]?.inlineTags).toEqual(['café']);
+        expect(task.subtasks[0]?.inlineTags).toEqual(['café', 'work']);
         expect(propertyTags({ tags: 'foo, bar #baz' })).toEqual(['foo', 'bar', 'baz']);
         expect(propertyTags({ tags: ['one', 42, null, '#two'] })).toEqual(['one', 'two']);
         expect(propertyTags({ tags: { malformed: true } })).toEqual([]);

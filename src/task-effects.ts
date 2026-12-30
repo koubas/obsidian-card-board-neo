@@ -1,6 +1,7 @@
 import * as Clock from 'effect/Clock';
 import * as Effect from 'effect/Effect';
 import { type Edit, type EditError, editMarkdown } from './edits';
+import type { NoteSource } from './index-effects';
 import type { Task } from './markdown';
 import type { GlobalSettings } from './settings';
 import type { DataviewOptions } from './task-line';
@@ -28,6 +29,7 @@ export class EditAborted extends Error {
 
 export const writeTask = Effect.fnUntraced(function* (
     notes: NoteWriter,
+    options: NoteSource['options'],
     task: Task,
     edit: Edit,
     settings: GlobalSettings,
@@ -35,10 +37,18 @@ export const writeTask = Effect.fnUntraced(function* (
     const now = new Date(yield* Clock.currentTimeMillis);
     const saved = yield* Effect.tryPromise({
         try: (signal) => {
-            const options = notes.dataview();
+            const dataview = notes.dataview();
             return notes.process(task.path, (markdown) => {
                 signal.throwIfAborted();
-                const result = editMarkdown(markdown, task, edit, settings, now, options);
+                const result = editMarkdown(
+                    markdown,
+                    task,
+                    edit,
+                    settings,
+                    now,
+                    dataview,
+                    options(task.path, settings),
+                );
                 if (!result.ok) throw new EditAborted(result.error);
                 return result.markdown;
             });
