@@ -6,7 +6,7 @@
     "license": "MIT",
     "type": "module",
     "engines": {
-        "node": "^22.18.0 || ^24.0.0 || >=26.0.0"
+        "node": "^22.20.0 || ^24.0.0 || >=26.0.0"
     },
     "allowScripts": {
         "esbuild": false
@@ -16,7 +16,8 @@
         "lint:fix": "npm run lint -- --fix",
         "format": "biome format --write .",
         "format:check": "biome format .",
-        "check": "npm run lint && npm run format:check && npm test && npm run build",
+        "check": "npm run lint && npm run format:check && npm run check:openspec && npm test && npm run build",
+        "check:openspec": "openspec validate --all --strict --no-interactive && openspec validate --archived --no-interactive",
         "build": "npm run typecheck && node build.mjs",
         "typecheck": "node node_modules/typescript7/bin/tsc --noEmit",
         "test": "vitest run",
@@ -29,6 +30,7 @@
     },
     "devDependencies": {
         "@biomejs/biome": "2.6.12",
+        "@fission-ai/openspec": "^2.5.0",
         "@types/node": "^24.19.5",
         "esbuild": "^0.28.2",
         "eslint": "^9.39.0",

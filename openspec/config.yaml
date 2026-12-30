@@ -1,0 +1,13 @@
+schema: spec-driven
+
+context: |
+    CardBoard Neo is an Obsidian plugin. Markdown notes are the source of truth
+    for tasks. Preserve users' notes and compatibility with CardBoard settings.
+    Write artifacts in English. Cover only behavior introduced or changed by
+    the proposal. Do not backfill specifications for unchanged features.
+
+rules:
+    design:
+        - Follow the Elm message flow and Effect boundaries described in AGENTS.md.
+    tasks:
+        - Include tests for observable changes and relevant failure cases, especially risks to user data.

@@ -113,15 +113,29 @@ npm ci
 npm run check
 ```
 
-`check` runs ESLint with the official Obsidian rules, Biome formatting checks (four spaces), Vitest, TypeScript, and esbuild. `npm run format` formats files; `npm run lint:fix` applies safe lint fixes. Use `npm run test:watch` while working on tests.
+`check` runs ESLint with the official Obsidian rules, Biome formatting checks (four spaces), OpenSpec validation, Vitest, TypeScript, and esbuild. `npm run format` formats files; `npm run lint:fix` applies safe lint fixes. Use `npm run test:watch` while working on tests.
 
 `npm run build` produces `dist/main.js`, `manifest.json`, `styles.css`, and `LICENSE`. Copy the contents of `dist/` into `<vault>/.obsidian/plugins/card-board-neo/` for manual installation.
 
 The compiler runs through the `typescript7` npm alias. `typescript` 6 is installed for the peer dependency of `typescript-eslint`. The `minimatch` override is limited to the old 9.x dependency of `eslint-plugin-n`. These are development tools. The plugin uses Obsidian’s native `ItemView`, `MarkdownRenderer`, `Modal`, `Menu`, and settings components at runtime.
 
+### OpenSpec
+
+We use [OpenSpec](https://github.com/Fission-AI/OpenSpec) for new changes. The [project configuration](openspec/config.yaml) limits specs to behavior introduced or changed by a proposal.
+
+`npm ci` installs the project CLI. To use the optional agent skills, run this once from the repository root, replacing `opencode` with [your tool ID](https://github.com/Fission-AI/OpenSpec/blob/v2.5.0/docs-lab/reference/supported-tools.md#support-matrix):
+
+```sh
+npx openspec init --scope global --tools opencode
+```
+
+The skills are shared across projects on your machine. Run `npx openspec update` to refresh them after a CLI upgrade.
+
+`npm run check:openspec` validates active changes and specs in strict mode, then checks archived changes for unfinished tasks. Both `npm run check` and CI run these checks without agent skills.
+
 ### Releases
 
-GitHub Actions runs `npm run check` on pull requests and pushes to `main`. Download the `card-board-neo` artifact to try a build.
+GitHub Actions runs each part of `npm run check` as a separate step on pull requests and pushes to `main`. Download the `card-board-neo` artifact to try a build.
 
 To publish a release, update `manifest.json`, `package.json`, and `package-lock.json` together. Tag the merged commit with the exact version (e.g. `1.0.0`, without `v`) and push the tag. CI checks the tagged build and publishes `main.js`, `manifest.json`, `styles.css`, and `LICENSE` both individually and in the installation ZIP.
 
