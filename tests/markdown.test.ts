@@ -30,6 +30,14 @@ describe('Markdown tasks', () => {
         expect(tasks[2]?.raw).toBe('- [ ] C ^block-id');
     });
 
+    test('accepts multiple spaces or a tab between the bullet and checkbox', () => {
+        const tasks = parseTasks('Plan.md', '-   [ ] Open\n*\t[x] Done');
+        expect(tasks).toMatchObject([
+            { title: 'Open', done: false },
+            { title: 'Done', done: true },
+        ]);
+    });
+
     test('groups nested subtasks and preserves indented Markdown notes', () => {
         const [parent, next] = parseTasks(
             'Plan.md',
@@ -95,6 +103,7 @@ describe('Markdown tasks', () => {
                 line: 16,
                 subtasks: [],
                 tags: [],
+                propertyTags: [],
                 notes: '```md\n- [ ] Literal\n```',
             },
         ]);
@@ -103,7 +112,7 @@ describe('Markdown tasks', () => {
     test('merges note properties with parent and child tags, retaining original case', () => {
         const [task] = parseTasks(
             'Note.md',
-            '\n---\ntags: [work, other]\n---\n- [ ] Title #work #work #Status/🔥Active\n  - [ ] Sub #café',
+            '\n---\ntags: [work, other]\n---\n- [ ] Title #work #work #Status/🔥Active\n  - [ ] Sub #café #work',
             {
                 parseYaml: (yaml) => {
                     expect(yaml).toBe('tags: [work, other]');
@@ -113,12 +122,19 @@ describe('Markdown tasks', () => {
         );
         assert(task);
         expect(task.line).toBe(4);
+        expect(task.propertyTags).toEqual(['work', 'other']);
+        expect(task.inlineTags).toEqual(['work', 'Status/🔥Active']);
         expect(task.tags).toEqual(['Status/🔥Active', 'other', 'work']);
         expect(task.subtasks[0]?.tags).toEqual(['café', 'other', 'work']);
-        expect(task.subtasks[0]?.inlineTags).toEqual(['café']);
+        expect(task.subtasks[0]?.inlineTags).toEqual(['café', 'work']);
         expect(propertyTags({ tags: 'foo, bar #baz' })).toEqual(['foo', 'bar', 'baz']);
         expect(propertyTags({ tags: ['one', 42, null, '#two'] })).toEqual(['one', 'two']);
         expect(propertyTags({ tags: { malformed: true } })).toEqual([]);
+    });
+
+    test('includes both plus signs in the #C++ tag', () => {
+        const [task] = parseTasks('Note.md', '- [ ] Learn #C++');
+        expect(task).toMatchObject({ title: 'Learn', inlineTags: ['C++'] });
     });
 
     test('keeps hashtags and dates in code, URLs and links as literal Markdown', () => {
@@ -126,6 +142,20 @@ describe('Markdown tasks', () => {
             'Read `x #code @due(2024-01-02)` [[Help#Intro|a #link]] [label #here](https://a/b#c) #123';
         const [task] = parseTasks('Note.md', `- [ ] ${title} #real`);
         expect(task).toMatchObject({ title, due: null, tags: ['real'] });
+    });
+
+    test.each([
+        '[read #literal](https://a/b\\(c "title ) #literal")',
+        '[read #literal]( <https://a/b(c> )',
+        '[unfinished](https://a/b',
+    ])('recognizes the tag after %s', (title) => {
+        const [task] = parseTasks('A.md', `- [ ] ${title} #real`);
+        expect(task).toMatchObject({ title, inlineTags: ['real'] });
+    });
+
+    test('an adjacent HTML comment starts outside the tag', () => {
+        const [task] = parseTasks('A.md', '- [ ] Ship #todo<!-- private #hidden --> #work');
+        expect(task).toMatchObject({ title: 'Ship<!-- private #hidden -->', inlineTags: ['todo', 'work'] });
     });
 
     test.each([
@@ -138,6 +168,12 @@ describe('Markdown tasks', () => {
     ])('resolves %j against the filename date', (marker, due) => {
         const [task] = parseTasks('Note.md', `- [ ] Task ${marker}`, { fileDate: '2023-10-19' });
         expect(task).toMatchObject({ title: 'Task', due });
+    });
+
+    test('keeps a due marker followed by a period in the title', () => {
+        const title = 'Ship @due(2026-03-26).';
+        const [task] = parseTasks('Plan.md', `- [ ] ${title}`);
+        expect(task).toMatchObject({ title, due: null });
     });
 
     test('keeps unknown or invalid metadata and scheduled dates visible', () => {

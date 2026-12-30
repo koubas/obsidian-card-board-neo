@@ -1,5 +1,5 @@
 import { ButtonComponent, moment, Setting, type TextComponent } from 'obsidian';
-import { buildBoard } from '../board';
+import { taskPlacement } from '../board';
 import { addDays, isDate, monthGrid } from '../dates';
 import type CardBoardPlugin from '../main';
 import type { Task } from '../markdown';
@@ -23,6 +23,7 @@ export class DueDialog extends Dialog {
 
     onOpen() {
         const today = this.plugin.model.today;
+        const place = taskPlacement(this.board, today);
         const start = this.plugin.model.settings.globalSettings.firstDayOfWeek;
         const firstWeekday =
             start === 'FromLocale' ? moment.localeData().firstDayOfWeek() : weekdays.indexOf(start);
@@ -69,8 +70,8 @@ export class DueDialog extends Dialog {
             const valid = !value || isDate(value);
             save.setDisabled(!valid);
             field.setErrorMessage(valid ? null : 'Use YYYY-MM-DD or clear the date.');
-            const lanes = valid ? buildBoard(this.board, [{ ...this.task, due: value || null }], today) : [];
-            const names = lanes.filter((lane) => lane.tasks.length).map((lane) => lane.column.name);
+            const indices = valid ? place({ ...this.task, due: value || null }) : [];
+            const names = indices.map((index) => this.board.columns[index]?.name);
             columns.setDesc(names.join(', ') || 'None');
         };
 

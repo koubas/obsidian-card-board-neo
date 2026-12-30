@@ -1,7 +1,8 @@
 import { assert, describe, expect, test } from 'vitest';
+import { planCardMove } from '../src/card-move';
 import { completionMarker, type Edit, editMarkdown } from '../src/edits';
 import { parseTasks, type Task } from '../src/markdown';
-import { type CompletionFormat, defaultSettings, type GlobalSettings } from '../src/settings';
+import { type CompletionFormat, defaultSettings, type GlobalSettings, newBoard } from '../src/settings';
 import { defaultDataview } from '../src/task-line';
 
 const now = new Date('2026-03-24T11:35:12Z');
@@ -58,6 +59,16 @@ describe('checkbox updates', () => {
         ).toBe('* [ ] Finish `✅ 2026-03-01` 📅 2026-04-02');
     });
 
+    test('completes and reopens before a continued Obsidian comment', () => {
+        const raw = '- [ ] Ship `<!--` %% private\r\n  details %%';
+        const toggle = { type: 'toggle', line: 0 } as const;
+        const done = apply(raw, parseTasks('A.md', raw)[0], toggle, settings);
+        expect(done).toBe('- [x] Ship `<!--` @completed(2026-03-24T11:35:12Z) %% private\r\n  details %%');
+        const [task] = parseTasks('A.md', done);
+        expect(task?.completedAt).toBe(now.getTime());
+        expect(apply(done, task, toggle, settings)).toBe(raw);
+    });
+
     test('checks the parent exactly when the last subtask completes with autocomplete enabled', () => {
         const raw = '- [ ] Main @autocomplete(true)\r\n  + [ ] One\r\n\t* [ ] Two ^abc';
         const [task] = parseTasks('A.md', raw);
@@ -110,6 +121,14 @@ describe('due date updates', () => {
         expect(apply(raw, parseTasks('A.md', raw)[0], clear, settings)).toBe('- [ ] Task #work');
     });
 
+    test('keeps a replacement deadline outside a continued HTML comment', () => {
+        const raw = '- [ ] Ship @due(2026-03-26) <!-- private\n  comment -->';
+        const date = '2026-12-01';
+        const edited = apply(raw, parseTasks('A.md', raw)[0], { type: 'due', date }, settings);
+        expect(edited).toBe(raw.replace('2026-03-26', date));
+        expect(parseTasks('A.md', edited)[0]?.due).toBe(date);
+    });
+
     test('rejects invalid dates', () => {
         const raw = '- [ ] Task';
         const [task] = parseTasks('A.md', raw);
@@ -160,5 +179,105 @@ describe('safe editing', () => {
                 },
             );
         }
+    });
+});
+
+describe('moving inline tags', () => {
+    const board = newBoard('moves', 'Moves', 'tag', settings.defaultColumnNames);
+    board.columns.push(
+        { kind: 'namedTag', tag: 'todo', name: 'Todo', collapsed: false },
+        { kind: 'namedTag', tag: 'doing', name: 'Doing', collapsed: false },
+    );
+    const move = { board, from: 3, to: 4, today: '2026-03-26' };
+
+    test('replaces only real tags, preserving literal Markdown, metadata and mixed line endings', () => {
+        const prefix =
+            '# Work\r\n- [ ] Ship  `#todo` [[Page|#todo]] [read #todo](https://a/b) %% #todo %% <!-- #todo -->';
+        const suffix =
+            ' @due(2026-03-01) 📅 2026-03-02 [due:: 2026-03-03]  ^ship  \n  - [ ] Child #other\r\nNext';
+        const raw = `${prefix}\t#ToDo  #work #TODO${suffix}`;
+        const [task] = parseTasks('A.md', raw);
+        assert(task);
+        const plan = planCardMove(move, task);
+        assert(plan.type === 'Ready');
+        expect(apply(raw, task, plan.edit, settings)).toBe(`${prefix}\t#doing  #work${suffix}`);
+    });
+
+    test('preserves reference links, link titles after parenthesized URLs and continued comments', () => {
+        const tail = ' [read #todo][guide] [read](https://a/b(c) "guide #todo") <!-- #todo\ncontinued -->';
+        const raw = `- [ ] Ship #todo${tail}\n\n[guide]: https://a/b`;
+        const [task] = parseTasks('A.md', raw);
+        assert(task);
+        const plan = planCardMove(move, task);
+        assert(plan.type === 'Ready');
+        expect(apply(raw, task, plan.edit, settings)).toBe(raw.replace('Ship #todo', 'Ship #doing'));
+    });
+
+    test('preserves a link label when the destination contains nested parentheses', () => {
+        const title = 'Read [Guide #todo](https://example.com/a(b(c)))';
+        const raw = `- [ ] ${title} #todo`;
+        const [task] = parseTasks('A.md', raw);
+        assert(task);
+        expect(task.title).toBe(title);
+        const plan = planCardMove(move, task);
+        assert(plan.type === 'Ready');
+        const edited = apply(raw, task, plan.edit, settings);
+        expect(edited).toBe(`- [ ] ${title} #doing`);
+        expect(parseTasks('A.md', edited)[0]?.inlineTags).toEqual(['doing']);
+    });
+
+    test.each([
+        ['@due(2026-03-26)', '#todo', '', 0],
+        ['[due:: 2026-03-26]', '#todo', ' #Doing', 4],
+        ['📅 2026-03-26', '#todo #TODO', ' #Doing', 4],
+    ] as const)('preserves the deadline before a punctuated tag (%s)', (due, tags, tail, to) => {
+        const raw = `- [ ] Ship ${due} ${tags}.${tail}`;
+        const [task] = parseTasks('A.md', raw);
+        assert(task);
+        const plan = planCardMove({ ...move, to }, task);
+        assert(plan.type === 'Ready');
+        const edited = apply(raw, task, plan.edit, settings);
+        expect(edited).toBe(`- [ ] Ship ${due} .${tail}`);
+        expect(parseTasks('A.md', edited)[0]?.due).toBe('2026-03-26');
+    });
+
+    test('adds the first tag before a continued comment even without a preceding space', () => {
+        const raw = '- [ ] Ship<!-- private #todo\n  details -->';
+        const [task] = parseTasks('A.md', raw);
+        assert(task);
+        const plan = planCardMove({ ...move, from: 0 }, task);
+        assert(plan.type === 'Ready');
+        const edited = apply(raw, task, plan.edit, settings);
+        expect(edited).toBe('- [ ] Ship #doing <!-- private #todo\n  details -->');
+        expect(parseTasks('A.md', edited)[0]?.inlineTags).toEqual(['doing']);
+    });
+
+    test.each([
+        ['- [ ] Ship #todo #Doing #TODO', '- [ ] Ship #Doing'],
+        ['- [ ] #TODO Ship #Doing', '- [ ] Ship #Doing'],
+        ['- [ ] #todo, Ship #Doing', '- [ ] , Ship #Doing'],
+    ])('retains the original destination token and only removes the source (%s)', (raw, expected) => {
+        const [task] = parseTasks('A.md', raw);
+        assert(task);
+        const plan = planCardMove(move, task);
+        assert(plan.type === 'Ready');
+        expect(apply(raw, task, plan.edit, settings)).toBe(expected);
+    });
+
+    test('requires approval for exactly the repeated removals in order', () => {
+        const raw = '- [ ] Ship #todo #work #TODO ^ship';
+        const [task] = parseTasks('A.md', raw);
+        assert(task);
+        const plan = planCardMove({ ...move, to: 0 }, task);
+        assert(plan.type === 'NeedsConfirmation');
+        for (const approvedRemovals of [undefined, ['#todo', '#work'], ['#TODO', '#work', '#todo']]) {
+            expect(editMarkdown(raw, task, { ...plan.edit, approvedRemovals }, settings, now)).toMatchObject({
+                ok: false,
+                error: { _tag: 'StaleCardMove' },
+            });
+        }
+        expect(apply(raw, task, { ...plan.edit, approvedRemovals: plan.removals }, settings)).toBe(
+            '- [ ] Ship ^ship',
+        );
     });
 });

@@ -122,7 +122,7 @@ export function createRuntime(services: Services) {
                 });
             case 'WriteTask': {
                 const { target, task, edit, settings } = command;
-                return writeTask(services.writer, task, edit, settings).pipe(
+                return writeTask(services.writer, services.notes.options, task, edit, settings).pipe(
                     Effect.matchEffect({
                         onSuccess: () => dispatch({ type: 'TaskSaved', target }),
                         onFailure: (error) => dispatch({ type: 'TaskSaveFailed', target, error }),

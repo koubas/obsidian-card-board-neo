@@ -1,5 +1,5 @@
 import { assert, describe, expect, test } from 'vitest';
-import { allTags, buildBoard, hiddenTags, highlight, matchesTag } from '../src/board';
+import { allTags, buildBoard, hiddenTags, highlight, matchesTag, taskPlacement } from '../src/board';
 import { parseTasks, type Task } from '../src/markdown';
 import { type Board, type Column, defaultSettings, newBoard, type Preset } from '../src/settings';
 
@@ -190,4 +190,16 @@ describe('board filters', () => {
         );
         expect(titles(config, items).Undated).toEqual(expected);
     });
+});
+
+test('single-task placement includes overlapping columns and applies filters and completion', () => {
+    const config = board('date', ['team', 'team/']);
+    config.filters = [{ tag: 'tagFilter', data: 'team/' }];
+    const tasks = parseTasks(
+        'A.md',
+        '- [ ] Both #team @due(2026-03-26)\n- [ ] Finished\n  - [x] Child #team\n- [ ] Excluded',
+    );
+    expect(tasks.map(taskPlacement(config, today))).toEqual([[0, 1, 3], [2], []]);
+    config.columns.splice(2, 1); // Without Undated, the matching subtasks put Finished in Completed.
+    expect(tasks.map(taskPlacement(config, today))).toEqual([[0, 1, 2], [5], []]);
 });

@@ -5,6 +5,7 @@ import { defaultDataview, parseLine, type TaskLine } from './task-line';
 export interface Task extends TaskLine {
     path: string;
     fileDate: string | null;
+    propertyTags: string[];
     subtasks: TaskLine[];
     notes: string;
 }
@@ -110,7 +111,7 @@ export function parseTasks(path: string, markdown: string, options: ParseOptions
             if (task) parent.subtasks.push(task);
             else notes.push(raw);
         } else if (task) {
-            parent = { ...task, path, fileDate, subtasks: [], notes: '' };
+            parent = { ...task, path, fileDate, propertyTags: tags, subtasks: [], notes: '' };
             tasks.push(parent);
         }
     }

@@ -9,6 +9,7 @@ import type { Task } from '../markdown';
 import { isPending } from '../model';
 import type { Board } from '../settings';
 import type { TaskLine } from '../task-line';
+import type { CardMoveControls } from './card-move-controls';
 import { DueDialog } from './due-dialog';
 import { confirmAction, iconButton, reportError } from './shared';
 
@@ -19,13 +20,15 @@ const dueLabel = new Intl.DateTimeFormat('en', {
     timeZone: 'UTC',
 });
 
-interface CardContext {
+export interface CardContext {
     plugin: CardBoardPlugin;
     board: Board;
     today: string;
     hidden: ReadonlySet<string>;
     component: CardRenderer;
     hoverParent: HoverParent;
+    moves: CardMoveControls;
+    columnIndex: number;
 }
 
 // One child component per board render. Replacing it unloads Obsidian's Markdown
@@ -149,6 +152,8 @@ function wireLinks(ctx: CardContext, root: HTMLElement, task: Task) {
 
 export function renderCard(parent: HTMLElement, task: Task, ctx: CardContext) {
     const { plugin, board, today } = ctx;
+    const sourceColumn = { task, from: ctx.columnIndex };
+    const move = () => ctx.moves.choose(sourceColumn);
     const open = () => plugin.send({ type: 'SourceRequested', path: task.path, line: task.line });
     const due = () => new DueDialog(plugin, board, task).open();
     const remove = () =>
@@ -200,11 +205,13 @@ export function renderCard(parent: HTMLElement, task: Task, ctx: CardContext) {
     setTooltip(source, `Open ${task.path} at line ${task.line + 1}`);
     source.addEventListener('click', open);
     iconButton(footer, 'trash-2', 'Delete card', remove);
+    ctx.moves.card(card, sourceColumn);
     wireLinks(ctx, card, task);
     card.addEventListener('contextmenu', (event) => {
         if (closest(card, event.target, 'a')) return;
         event.preventDefault();
         const menu = new Menu();
+        menu.addItem((item) => item.setIcon('arrow-right-left').setTitle('Move to column').onClick(move));
         menu.addItem((item) => item.setIcon('calendar-days').setTitle('Edit due date').onClick(due));
         menu.addItem((item) => item.setIcon('file-pen-line').setTitle('Open source note').onClick(open));
         menu.addSeparator();
@@ -213,4 +220,5 @@ export function renderCard(parent: HTMLElement, task: Task, ctx: CardContext) {
         );
         menu.showAtMouseEvent(event);
     });
+    return card;
 }
