@@ -47,7 +47,7 @@ Top-level tasks start at the beginning of a line with `-`, `*`, or `+` and a `[ 
 
 - Check a task or subtask to update its source note. With `@autocomplete(true)`, checking the last unfinished subtask completes the parent. Reopening a subtask leaves the parent as it was.
 - Use the calendar button or **Edit due date** in the card’s context menu. Type `YYYY-MM-DD`, pick a day, or clear the date. The dialog previews matching columns.
-- Drag the card’s grip to a highlighted column, or click, tap, or press Enter on the grip to open **Move to column**. The card’s context menu offers the same action. Moving from `#todo` to `#doing` replaces `#todo` on the main task line and keeps other tags.
+- Drag from any blank area of a card to a highlighted column. The drag cursor appears when you press the mouse button. You can also right-click the card and choose **Move to column**. Moving from `#todo` to `#doing` replaces `#todo` on the main task line and keeps other tags.
 - Moving from **Untagged** adds the destination tag. Moving to **Untagged** clears the main task’s inline tags. If more than one tag occurrence would be removed, the dialog lists every removal, including hidden tags, before saving.
 - Click the file name to open the note at the task line. Use the usual page-preview modifier while hovering over the source or a wiki link. Click a tag to search the vault.
 - **Delete card** asks for confirmation, then wraps the parent line in `<del>…</del>`. Remove those tags in the note to restore the card.

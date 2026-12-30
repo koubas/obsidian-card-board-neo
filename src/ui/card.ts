@@ -190,10 +190,6 @@ export function renderCard(parent: HTMLElement, task: Task, ctx: CardContext) {
         ctx.component.markdown(notes, task.notes, task.path);
     }
     const footer = body.createDiv('cbneo-card-footer');
-    const handle = iconButton(footer, 'grip-vertical', 'Move to column', move);
-    handle.addClass('cbneo-card-move');
-    handle.setAttribute('aria-haspopup', 'dialog');
-    ctx.moves.handle(handle, sourceColumn);
     const dateButton = iconButton(footer, 'calendar-days', 'Edit due date', due);
     if (task.due) {
         dateButton.addClass('cbneo-due');
@@ -209,12 +205,13 @@ export function renderCard(parent: HTMLElement, task: Task, ctx: CardContext) {
     setTooltip(source, `Open ${task.path} at line ${task.line + 1}`);
     source.addEventListener('click', open);
     iconButton(footer, 'trash-2', 'Delete card', remove);
+    ctx.moves.card(card, sourceColumn);
     wireLinks(ctx, card, task);
     card.addEventListener('contextmenu', (event) => {
         if (closest(card, event.target, 'a')) return;
         event.preventDefault();
         const menu = new Menu();
-        menu.addItem((item) => item.setIcon('grip-vertical').setTitle('Move to column').onClick(move));
+        menu.addItem((item) => item.setIcon('arrow-right-left').setTitle('Move to column').onClick(move));
         menu.addItem((item) => item.setIcon('calendar-days').setTitle('Edit due date').onClick(due));
         menu.addItem((item) => item.setIcon('file-pen-line').setTitle('Open source note').onClick(open));
         menu.addSeparator();

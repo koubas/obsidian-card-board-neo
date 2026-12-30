@@ -183,12 +183,8 @@
     overflow-anchor: none;
 }
 
-.cbneo-card-move[draggable="true"] {
-    cursor: grab;
-}
-
-.cbneo-card-move svg {
-    pointer-events: none;
+.cbneo-view .card-board-card[draggable="true"] {
+    cursor: grabbing;
 }
 
 .cbneo-card-drop-eligible {

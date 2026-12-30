@@ -60,7 +60,7 @@ Keep the write in the runtime's Effect scope. The existing result messages clear
 
 ### Scope drag state to the rendered board
 
-Use `src/ui/card-drag.ts` for native drag events, with a dedicated card handle that also opens **Move to column** by keyboard or tap. Expose the same action in the card context menu. This preserves text selection, links, checkboxes and the existing header gesture.
+In `src/ui/card-drag.ts`, enable native dragging and show the drag cursor only after a primary mouse press on the card background. Keep selectable text, links, tags, checkboxes and buttons outside the gesture. Mouse release or loss of window focus ends the press but can occur before a native drop. Keep the active drag and its feedback independent of the press. Offer **Move to column** in the card context menu.
 
 Keep the source in a closure per board render. Accept only that session; put no note data in the drag payload. Bind expanded lists before the empty-list return. Compute feedback once per drag, explain blocked destinations and recheck on drop. Clear state on drop, drag end and renderer unload. Keep hover feedback local because `BoardView.dispatch` replaces the rendered elements on every view message.
 
@@ -69,7 +69,7 @@ Keep the source in a closure per board render. Accept only that session; put no 
 - **A property or subtask changes during confirmation** → Recheck placement in the note transaction even when the parent line still matches. Reject an invalidated move without expanding the approved edit.
 - **A syntactically valid edit changes unrelated text** → Verify exact Markdown output and round-trip placement with links, comments, code, repeated tags, mixed date syntax, block IDs and mixed line endings.
 - **A redraw interrupts a drag** → Cancel the gesture and require a fresh drag. This avoids applying an old column index to a new board.
-- **Native drag support varies by device** → Exercise the button and context menu with the same planner and confirmation flow.
+- **Native drag support varies by device** → Exercise the context menu with the same planner and confirmation flow as dragging.
 
 ## Migration Plan
 

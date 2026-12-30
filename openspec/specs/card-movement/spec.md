@@ -8,7 +8,19 @@ Let users move a card between tag columns by editing the tags on its main task l
 
 ### Requirement: Choose a destination in the current board view
 
-Users SHALL be able to drag a card or use **Move to column** on the card to request the same moves within one board view. Both endpoints MUST be expanded columns for an exact tag or Untagged. Dragging SHALL highlight eligible destinations, including empty ones.
+Users SHALL be able to drag a card or choose **Move to column** from its context menu to request the same moves within one board view. Both endpoints MUST be expanded columns for an exact tag or Untagged. Dragging SHALL highlight eligible destinations, including empty ones.
+
+#### Scenario: Drag from the card background
+
+- **GIVEN** a card in an eligible source column
+- **WHEN** the user presses the primary mouse button anywhere on the card background
+- **THEN** the drag cursor appears only after the press and moving the pointer can start a card drag
+- **AND** releasing without dragging restores the normal cursor and makes no edit
+
+#### Scenario: Interact with card content
+
+- **WHEN** the user selects text or interacts with a link, tag, checkbox or button
+- **THEN** the interaction keeps its usual behavior without starting a card drag
 
 #### Scenario: Drop into an empty column
 
@@ -19,7 +31,7 @@ Users SHALL be able to drag a card or use **Move to column** on the card to requ
 
 #### Scenario: Move without dragging
 
-- **WHEN** the user opens **Move to column** on a card
+- **WHEN** the user chooses **Move to column** from the card's context menu
 - **THEN** the user can choose any eligible drop destination without dragging
 - **AND** choosing it applies the same checks and confirmation rules as a drop
 

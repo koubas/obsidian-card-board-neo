@@ -8,6 +8,22 @@ export interface CardMoveSource {
 
 let nextDragType = 0;
 
+function onBackground(target: Element, event: MouseEvent) {
+    if (target.closest('a, button, input')) return false;
+    if (!target.closest('.card-board-card-title, .cbneo-notes')) return true;
+    // Text blocks can span the full card width. Leave the space beside each line draggable.
+    if (!target.matches('.card-board-card-title, .cbneo-notes, p')) return false;
+    const range = target.ownerDocument.createRange();
+    range.selectNodeContents(target);
+    return !Array.from(range.getClientRects()).some(
+        (rect) =>
+            event.clientX >= rect.left &&
+            event.clientX <= rect.right &&
+            event.clientY >= rect.top &&
+            event.clientY <= rect.bottom,
+    );
+}
+
 export function cardDrag(
     status: HTMLElement,
     plan: (source: CardMoveSource, to: number) => CardMovePlan,
@@ -17,6 +33,7 @@ export function cardDrag(
     // has a different type, and the payload contains no note or card information.
     const type = `application/x-card-board-neo-card-${++nextDragType}`;
     const lists = new Map<number, HTMLElement>();
+    let pressed: HTMLElement | undefined;
     let active: { source: CardMoveSource; plans: Map<number, CardMovePlan> } | undefined;
     let hovered: HTMLElement | undefined;
 
@@ -26,18 +43,38 @@ export function cardDrag(
         status.setText('');
     }
 
+    function releasePress() {
+        if (!pressed) return;
+        const win = pressed.ownerDocument.defaultView;
+        win?.removeEventListener('mouseup', releasePress, true);
+        win?.removeEventListener('blur', releasePress);
+        pressed.removeAttribute('draggable');
+        pressed = undefined;
+    }
+
     function clear() {
+        releasePress();
         if (!active) return;
         active = undefined;
         leave();
         for (const list of lists.values()) list.removeClass('cbneo-card-drop-eligible');
     }
 
-    function handle(button: HTMLButtonElement, source: CardMoveSource) {
-        button.draggable = true;
-        button.addEventListener('dragstart', (event) => {
-            if (event.target !== button || !event.dataTransfer) return;
+    function card(element: HTMLElement, source: CardMoveSource) {
+        // A permanently draggable ancestor would intercept text selection in Chromium.
+        element.addEventListener('mousedown', (event) => {
             clear();
+            const win = element.ownerDocument.defaultView;
+            if (event.button !== 0 || !win || !(event.target instanceof win.Element)) return;
+            if (!onBackground(event.target, event)) return;
+            pressed = element;
+            element.draggable = true;
+            // Mouse release or window blur can end the press while a native drag is still active.
+            win.addEventListener('mouseup', releasePress, true);
+            win.addEventListener('blur', releasePress);
+        });
+        element.addEventListener('dragstart', (event) => {
+            if (pressed !== element || event.target !== element || !event.dataTransfer) return;
             const plans = new Map<number, CardMovePlan>();
             for (const [to, list] of lists) {
                 const decision = plan(source, to);
@@ -50,7 +87,7 @@ export function cardDrag(
             event.dataTransfer.effectAllowed = 'move';
             event.dataTransfer.setData(type, 'card');
         });
-        button.addEventListener('dragend', clear);
+        element.addEventListener('dragend', clear);
     }
 
     function column(list: HTMLElement, to: number) {
@@ -88,5 +125,5 @@ export function cardDrag(
         });
     }
 
-    return { handle, column, clear };
+    return { card, column, clear };
 }

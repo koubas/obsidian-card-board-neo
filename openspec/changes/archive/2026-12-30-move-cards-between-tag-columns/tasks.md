@@ -27,7 +27,7 @@ Complete stage 1 as a separate commit in this PR before starting stage 2. See th
 
 ## 4. Stage 2: Connect the board controls
 
-- [x] 4.1 Add the card handle, keyboard and tap access, and **Move to column** in the context menu. Verify each entry point offers the same eligible destinations and explains blocked moves.
+- [x] 4.1 Allow dragging from the entire card background and show the drag cursor only after a primary mouse press. Add **Move to column** to the card context menu. Verify each entry point offers the same eligible destinations and explains blocked moves.
 - [x] 4.2 Connect native drag events in `src/ui/card-drag.ts` and style the feedback in `styles.css`. Check an empty column accepts drops and hovering, cancelling or dropping on an invalid target leaves the note untouched.
 - [x] 4.3 Route both entry points through the same confirmation and submission logic. Verify the dialog lists hidden tags, dismissal sends no edit, and accepting sends only the reviewed change.
 - [x] 4.4 Clear the drag on redraw, drop, cancellation and unload. Check two views, switching boards, editor drags, text selection, links, checkboxes and header/tab reordering for interference.

@@ -1,8 +1,9 @@
-import { assert, expect, test } from 'vitest';
+import { assert, expect, test, vi } from 'vitest';
 import { taskPlacement } from '../src/board';
 import { planCardMove } from '../src/card-move';
 import { parseTasks } from '../src/markdown';
 import { type Column, defaultSettings, newBoard } from '../src/settings';
+import { cardDrag } from '../src/ui/card-drag';
 
 const today = '2026-03-26';
 const defaults = defaultSettings().globalSettings.defaultColumnNames;
@@ -131,4 +132,46 @@ test('rejects moves hidden by board filters or completed matching subtasks', () 
         type: 'Blocked',
         reason: 'This move would exclude the task under the board filters.',
     });
+});
+
+test.each(['mouseup', 'blur'])('keeps the drop target active after %s during a native drag', (event) => {
+    const win = Object.assign(new EventTarget(), { Element: EventTarget });
+    const element = () =>
+        Object.assign(new EventTarget(), {
+            ownerDocument: { defaultView: win },
+            closest: () => null,
+            removeAttribute: vi.fn(),
+            setText: vi.fn(),
+        }) as unknown as HTMLElement;
+    const card = element();
+    const classes = new Set<string>();
+    const list = Object.assign(element(), {
+        addClass: (name: string) => classes.add(name),
+        removeClass: (...names: string[]) => names.forEach((name) => classes.delete(name)),
+    });
+    const source = { task: task('- [ ] Ship #status/todo'), from: 0 };
+    const move = vi.fn();
+    const drag = cardDrag(
+        element(),
+        ({ task, from }, to) => planCardMove({ board: board(), from, to, today }, task),
+        move,
+    );
+    drag.card(card, source);
+    drag.column(list, 1);
+    const types: string[] = [];
+    const dataTransfer = { types, setData: (type: string) => types.push(type) };
+    const dragEvent = (type: string) =>
+        Object.assign(new Event(type, { cancelable: true }), { dataTransfer });
+
+    card.dispatchEvent(Object.assign(new Event('mousedown'), { button: 0 }));
+    card.dispatchEvent(dragEvent('dragstart'));
+    win.dispatchEvent(new Event(event));
+    const over = dragEvent('dragover');
+    list.dispatchEvent(over);
+    expect(over.defaultPrevented).toBe(true);
+    expect(classes).toContain('cbneo-card-drop-eligible');
+    expect(classes).toContain('cbneo-card-drop-hover');
+    list.dispatchEvent(dragEvent('drop'));
+    expect(move).toHaveBeenCalledExactlyOnceWith(source, 1);
+    expect(classes.size).toBe(0);
 });

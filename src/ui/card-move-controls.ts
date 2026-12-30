@@ -34,8 +34,8 @@ export class CardMoveControls extends Component {
         this.drag.clear();
     }
 
-    handle(button: HTMLButtonElement, source: CardMoveSource) {
-        if (moveColumnTag(this.board.columns[source.from]) !== undefined) this.drag.handle(button, source);
+    card(element: HTMLElement, source: CardMoveSource) {
+        if (moveColumnTag(this.board.columns[source.from]) !== undefined) this.drag.card(element, source);
     }
 
     column(list: HTMLElement, index: number) {
