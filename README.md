@@ -7,7 +7,7 @@
 
 CardBoard Neo is an independent TypeScript reimplementation by Jakub Husák, with its own settings and command IDs.
 
-It is based on [CardBoard by roovo](https://github.com/roovo/obsidian-card-board), [version 0.7.9, revision `fe34e81`](https://github.com/roovo/obsidian-card-board/tree/fe34e81163474dc8f12e67a2b720ab0f42e98f7b).
+It is based on [CardBoard by roovo](https://github.com/roovo/obsidian-card-board), [version 0.7.9, revision `fe34e81`](https://github.com/roovo/obsidian-card-board/tree/fe34e81163474dc8f12e67a2b720ab0f42e98f7b). The [compatibility report](COMPATIBILITY_REPORT.md) shows which tasks, tags and dates may appear differently when you switch to Neo.
 
 I chose Effect out of respect for the robustness of the original Elm implementation. Typed errors, explicit handling of side effects, and validation with Effect Schema help me work toward the same standard in TypeScript. Since more developers are familiar with TypeScript, I hope the port will make it easier for a wider community to contribute.
 
@@ -125,21 +125,7 @@ The compiler runs through the `typescript7` npm alias. `typescript` 6 is install
 
 ### Parser compatibility
 
-`npm run test:compatibility` compares Neo's `parseTasks` with [saved CardBoard 0.7.9 results](tests/compatibility/expected/elm.json) for the [synthetic notes](tests/compatibility/fixtures/). The report counts exact matches per note and approved differences per field or missing task. The same check runs in `npm test` and CI. After `npm ci` it works offline without Elm, Obsidian or a vault.
-
-The check compares task order, parentage, zero-based source lines, titles (including whitespace), case-sensitive tag sets, effective deadlines, checkbox state, completion time and autocomplete. The fixtures supply file dates, Dataview options and decoded YAML properties or a YAML error. Neo must pass the expected text to the YAML callback. Zone-less timestamps use UTC in this test. Coverage is limited to these parser inputs; Obsidian's YAML decoder, board placement and note edits are outside the comparison.
-
-To add a case, give it a unique ID and preserve the exact Markdown with JSON escapes such as `\t` and `\r\n`. Only maintainers refreshing the reference need the [pinned CardBoard checkout and Elm compiler](scripts/elm-reference/README.md).
-
-```sh
-npm run compatibility:generate -- /path/to/obsidian-card-board
-git diff -- tests/compatibility/expected/elm.json
-npm run test:compatibility
-```
-
-Review the inputs and parsed tasks in the diff. Regenerate after changing a fixture or the adapter, and bump `formatVersion` in [`reference.ts`](scripts/elm-reference/reference.ts) if the shared fields change. A second run with the same inputs must give identical bytes. The generator only replaces `elm.json` after validating every result.
-
-Investigate each mismatch in the note and both parsers. For an intentional difference, add one entry by hand to [`differences.json`](tests/compatibility/differences.json) with `caseId`, `path`, the exact `elm` and `neo` values and a `reason`. For example, `tasks[line=3].subtasks[line=4].due` identifies one child's deadline. A missing task uses `{ "absent": true }` opposite the complete task record. The check fails for unapproved differences, changes to either value, duplicate approvals and unused approvals. Keep any case that risks losing user data as a failing example for separate review.
+`npm run test:compatibility` compares Neo’s parser with [saved CardBoard 0.7.9 results](tests/compatibility/expected/elm.json). The check runs offline in `npm test` and CI. See the [maintenance guide](tests/compatibility/MAINTENANCE.md) for reference generation, review and report updates.
 
 ### OpenSpec
 

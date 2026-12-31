@@ -10,7 +10,7 @@
 
 - [x] 2.1 Add `npm run compatibility:generate` and the versioned JSON format from the [design](design.md). Generate `tests/compatibility/expected/elm.json` twice and compare the files byte for byte.
 - [x] 2.2 Validate source revision, input IDs and complete output before replacing the reference. Test a wrong revision, missing compiler, failed process, malformed output and missing or duplicate results using temporary files and a fake runner. Verify failures preserve the previous file and never edit approvals.
-- [x] 2.3 Document regeneration and review in `README.md`. Follow the instructions on the three fixtures and check the diff contains only expected reference changes.
+- [x] 2.3 Document regeneration and review in `tests/compatibility/MAINTENANCE.md` and link to it from `README.md`. Follow the instructions on the three fixtures and check the diff contains only expected reference changes.
 
 ## 3. Compare Neo offline
 
@@ -29,3 +29,4 @@
 ## 5. Verify integration
 
 - [x] 5.1 Regenerate the full reference from the pinned source and verify a clean diff. Run `npm run check` with Elm unavailable and confirm all existing tests and the compatibility suite pass and the build contains no reference tooling or fixtures.
+- [x] 5.2 Publish `COMPATIBILITY_REPORT.md` with the tested revisions, scope, results by fixture group, manual assessments and migration examples. Check the table against the fixtures and approved differences, verify the documentation links and keep the update procedure in `tests/compatibility/MAINTENANCE.md`.

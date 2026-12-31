@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Help maintainers detect changes in how Neo interprets Markdown compared with the original Elm CardBoard and review intentional differences.
+Help maintainers detect changes in how Neo interprets Markdown compared with the original Elm CardBoard. Explain the practical effects of reviewed differences to users migrating to Neo.
 
 ## ADDED Requirements
 
@@ -71,3 +71,19 @@ Each approval MUST identify one case and one specific difference, both expected 
 
 - **WHEN** both parsers now agree on the approved field or the referenced case disappears
 - **THEN** the check fails and names the approval that requires removal or review
+
+### Requirement: Publish a compatibility report for migrating users
+
+The root `COMPATIBILITY_REPORT.md` SHALL identify the compared revisions, scope and practical effects of parser differences. It MUST distinguish measured agreement per note from the manual assessment of which parser handles a differing note better. The update procedure SHALL live outside the root `README.md`.
+
+#### Scenario: One note differs in several fields
+
+- **GIVEN** a note for which the parsers return different titles and tags
+- **WHEN** the report summarizes its fixture group
+- **THEN** that note counts once as a differing case and once in the manual assessment
+- **AND** the individual difference count includes both fields
+
+#### Scenario: A maintainer refreshes the report
+
+- **WHEN** a maintainer follows the documentation links in the root `README.md`
+- **THEN** they can find the report and a separate guide to reproducing the results, reviewing differences and updating the table
