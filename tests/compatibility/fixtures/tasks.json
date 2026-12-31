@@ -1,0 +1,212 @@
+[
+    {
+        "id": "bullet-dash-checked",
+        "path": "List.md",
+        "markdown": "- [x] Book tickets",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "bullet-plus",
+        "path": "List.md",
+        "markdown": "+ [ ] Pack lunch",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "bullet-star-uppercase",
+        "path": "List.md",
+        "markdown": "* [X] Choose route",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "bullet-mixed",
+        "path": "List.md",
+        "markdown": "- [ ] First\n+ [X] Second\n* [x] Third\n- [ ] Fourth\n",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "bullet-numbered",
+        "path": "List.md",
+        "markdown": "1. [ ] First\n2) [x] Second\n- [ ] Follow up",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "checkbox-custom-states",
+        "path": "List.md",
+        "markdown": "- [-] Cancelled\n- [>] Deferred\n- [/] In progress",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "orphan-indented",
+        "path": "List.md",
+        "markdown": "  - [ ] Orphan\n\t* [x] Another orphan\n- [ ] Root",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "bullet-extra-spaces",
+        "path": "List.md",
+        "markdown": "-   [ ] Open #Inbox",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "bullet-tab",
+        "path": "List.md",
+        "markdown": "*\t[x] Done",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "checkbox-tab-after",
+        "path": "List.md",
+        "markdown": "- [ ]\tTab after box",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "checkbox-extra-space-after",
+        "path": "List.md",
+        "markdown": "- [ ]   \t Start later   ",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "checkbox-no-space-before",
+        "path": "List.md",
+        "markdown": "-[ ] No gap",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "checkbox-no-space-after",
+        "path": "List.md",
+        "markdown": "- [ ]No gap",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "title-empty",
+        "path": "List.md",
+        "markdown": "- [ ]\n- [ ] \n- [x]    \n",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "title-only-metadata",
+        "path": "List.md",
+        "markdown": "- [ ] #Inbox\n- [ ] @due(2026-03-26)\n- [x] #Done ^ref",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "block-id-only",
+        "path": "List.md",
+        "markdown": "- [ ] ^my-block",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "block-id-trailing",
+        "path": "List.md",
+        "markdown": "- [ ] Read chapter #Book @due(2026-03-26) ^read-7\n  + [X] Read appendix ^a1\n",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "title-internal-whitespace",
+        "path": "List.md",
+        "markdown": "- [ ] Read  chapter\tseven #Book",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "hierarchy-deep-indent",
+        "path": "Plan.md",
+        "markdown": "- [ ] Parent #main\n  - [ ] Child #one\n    + [X] Deeper #two\n\t* [ ] Sibling #three",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "hierarchy-multiple-parents",
+        "path": "Plan.md",
+        "markdown": "- [ ] First\n\t- [ ] Review\n- [x] Second\n\t- [x] Review\n- [ ] Third",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "hierarchy-notes",
+        "path": "Plan.md",
+        "markdown": "- [ ] Book trip\n  See [[Routes]] #note @due(2026-07-01)\n  - Plain list item\n  - [ ] Ask Sam #travel\n  More notes\n- [ ] Confirm",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "orphan-after-paragraph",
+        "path": "Plan.md",
+        "markdown": "- [ ] Parent\n  - [ ] Child\nNew paragraph\n  - [ ] Orphan\n",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "hierarchy-empty-child-title",
+        "path": "Plan.md",
+        "markdown": "- [ ] Parent\n  - [ ] #child\n  - [ ] Visible",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "hierarchy-blank-lines",
+        "path": "Plan.md",
+        "markdown": "- [ ] Parent\n\n  - [x] One\n\n  Details\n\n  - [ ] Two\n\n- [ ] Next",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "lines-lf",
+        "path": "Plan.md",
+        "markdown": "# Plan\n\n- [ ] First #A\n\t- [x] Child #B\n\n- [X] Last\n",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "lines-crlf",
+        "path": "Plan.md",
+        "markdown": "# Plan\r\n\r\n- [ ] First #A\r\n\t- [x] Child #B\r\n\r\n- [X] Last\r\n",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "lines-no-final-newline",
+        "path": "Plan.md",
+        "markdown": "\n\nA paragraph\n- [ ] Final line #Inbox",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "fence-backticks",
+        "path": "Guide.md",
+        "markdown": "```md\n- [ ] Example #sample\n```\n- [ ] Real #work",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "fence-tildes",
+        "path": "Guide.md",
+        "markdown": "~~~\n* [X] Example\n~~~\n+ [ ] Real",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "fence-indented",
+        "path": "Guide.md",
+        "markdown": "- [ ] Read guide\n  ```md\n  - [ ] Example\n  ```\n  - [x] Real child",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    }
+]

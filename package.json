@@ -20,7 +20,9 @@
         "check:openspec": "openspec validate --all --strict --no-interactive && openspec validate --archived --no-interactive",
         "build": "npm run typecheck && node build.mjs",
         "typecheck": "node node_modules/typescript7/bin/tsc --noEmit",
+        "compatibility:generate": "node scripts/elm-reference/run.mjs",
         "test": "vitest run",
+        "test:compatibility": "vitest run tests/compatibility --silent=false",
         "test:watch": "vitest"
     },
     "overrides": {

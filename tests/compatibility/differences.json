@@ -1,0 +1,449 @@
+[
+    {
+        "caseId": "bullet-extra-spaces",
+        "path": "tasks[line=0]",
+        "elm": { "absent": true },
+        "neo": {
+            "line": 0,
+            "title": "Open",
+            "tags": ["Inbox"],
+            "due": null,
+            "done": false,
+            "completedAt": null,
+            "autoComplete": false,
+            "subtasks": []
+        },
+        "reason": "Neo accepts multiple spaces between a Markdown bullet and its checkbox. Elm's prefix parser requires one space."
+    },
+    {
+        "caseId": "bullet-tab",
+        "path": "tasks[line=0]",
+        "elm": { "absent": true },
+        "neo": {
+            "line": 0,
+            "title": "Done",
+            "tags": [],
+            "due": null,
+            "done": true,
+            "completedAt": null,
+            "autoComplete": false,
+            "subtasks": []
+        },
+        "reason": "Neo accepts a tab as a list separator before the checkbox. Elm matches a literal space."
+    },
+    {
+        "caseId": "checkbox-tab-after",
+        "path": "tasks[line=0]",
+        "elm": { "absent": true },
+        "neo": {
+            "line": 0,
+            "title": "Tab after box",
+            "tags": [],
+            "due": null,
+            "done": false,
+            "completedAt": null,
+            "autoComplete": false,
+            "subtasks": []
+        },
+        "reason": "Neo allows a tab to separate the checkbox and title. Elm's checkbox prefix ends with a literal space."
+    },
+    {
+        "caseId": "code-double-backticks",
+        "path": "tasks[line=0].title",
+        "elm": "Document ``a ` ` b``",
+        "neo": "Document ``a ` #literal ` b``",
+        "reason": "The double backticks enclose the entire example, including the inner backticks. Neo keeps its contents intact in the title."
+    },
+    {
+        "caseId": "code-double-backticks",
+        "path": "tasks[line=0].tags",
+        "elm": ["docs", "literal"],
+        "neo": ["docs"],
+        "reason": "Only #docs is outside the code span. Elm's word parser also extracts #literal from the example."
+    },
+    {
+        "caseId": "code-inline",
+        "path": "tasks[line=0].title",
+        "elm": "Explain `use here`",
+        "neo": "Explain `use #example @due(2026-03-26) here`",
+        "reason": "Neo preserves the Markdown example verbatim so the card shows the syntax being explained."
+    },
+    {
+        "caseId": "code-inline",
+        "path": "tasks[line=0].tags",
+        "elm": ["docs", "example"],
+        "neo": ["docs"],
+        "reason": "Neo excludes #example inside inline code from the task tags. Elm recognizes it as a separate token."
+    },
+    {
+        "caseId": "code-inline",
+        "path": "tasks[line=0].due",
+        "elm": "2026-03-26",
+        "neo": null,
+        "reason": "The date is sample syntax in a code span. Neo leaves it literal so scheduling the task cannot replace the example."
+    },
+    {
+        "caseId": "comment-html",
+        "path": "tasks[line=0].title",
+        "elm": "Publish <!-- keep here -->",
+        "neo": "Publish <!-- keep #private here -->",
+        "reason": "Neo preserves the full HTML comment in the title Markdown, including the text that resembles a tag."
+    },
+    {
+        "caseId": "comment-html",
+        "path": "tasks[line=0].tags",
+        "elm": ["private", "public"],
+        "neo": ["public"],
+        "reason": "Neo skips HTML comments when collecting task tags so a commented tag cannot affect the card."
+    },
+    {
+        "caseId": "comment-html-adjacent",
+        "path": "tasks[line=0].title",
+        "elm": "Ship <!-- private -->",
+        "neo": "Ship<!-- private #hidden -->",
+        "reason": "Neo removes #todo and its preceding space while preserving the adjacent HTML comment. Elm removes #hidden and rejoins words with spaces."
+    },
+    {
+        "caseId": "comment-html-adjacent",
+        "path": "tasks[line=0].tags",
+        "elm": ["hidden", "todo", "work"],
+        "neo": ["todo", "work"],
+        "reason": "Neo ends the #todo tag at the comment opener, skips #hidden and resumes scanning at #work."
+    },
+    {
+        "caseId": "comment-html-block",
+        "path": "tasks[line=1]",
+        "elm": {
+            "line": 1,
+            "title": "Draft",
+            "tags": ["private"],
+            "due": null,
+            "done": false,
+            "completedAt": null,
+            "autoComplete": false,
+            "subtasks": []
+        },
+        "neo": { "absent": true },
+        "reason": "Neo keeps a commented-out draft out of the editable task list. Elm scans for checkboxes inside HTML comments."
+    },
+    {
+        "caseId": "comment-obsidian",
+        "path": "tasks[line=0].title",
+        "elm": "Publish %% keep here %%",
+        "neo": "Publish %% keep #private here %%",
+        "reason": "Neo preserves the entire Obsidian comment in the title Markdown. Elm strips #private from the middle."
+    },
+    {
+        "caseId": "comment-obsidian",
+        "path": "tasks[line=0].tags",
+        "elm": ["private", "public"],
+        "neo": ["public"],
+        "reason": "Neo treats text between %% delimiters as a comment and only indexes #public."
+    },
+    {
+        "caseId": "comment-obsidian-block",
+        "path": "tasks[line=1]",
+        "elm": {
+            "line": 1,
+            "title": "Hidden",
+            "tags": [],
+            "due": null,
+            "done": true,
+            "completedAt": null,
+            "autoComplete": false,
+            "subtasks": []
+        },
+        "neo": { "absent": true },
+        "reason": "Neo protects tasks hidden in multiline Obsidian comments from card edits. Elm reads the checked line inside the comment."
+    },
+    {
+        "caseId": "completion-dataview-emoji",
+        "path": "tasks[line=0].title",
+        "elm": "Archived [finished:: 2026-03-25]",
+        "neo": "Archived",
+        "reason": "Neo still recognizes the configured text field in older notes after switching new completions to emoji."
+    },
+    {
+        "caseId": "completion-dataview-emoji",
+        "path": "tasks[line=0].completedAt",
+        "elm": null,
+        "neo": 1774396800000,
+        "reason": "Neo retains the historical completion date from finished. Elm falls back to the field named completion in emoji mode."
+    },
+    {
+        "caseId": "completion-dataview-off",
+        "path": "tasks[line=0].title",
+        "elm": "Archived [finished:: 2026-03-25]",
+        "neo": "Archived",
+        "reason": "Disabling Dataview tracking controls new writes in Neo. Existing finished markers remain metadata when reading the title."
+    },
+    {
+        "caseId": "completion-dataview-off",
+        "path": "tasks[line=0].completedAt",
+        "elm": null,
+        "neo": 1774396800000,
+        "reason": "Neo reads the configured completion field even with tracking off, preserving the recorded date. Elm only checks the default field in this mode."
+    },
+    {
+        "caseId": "completion-dataview-prior-field",
+        "path": "tasks[line=0].title",
+        "elm": "Archived [completion:: 2026-03-25]",
+        "neo": "Archived",
+        "reason": "Neo continues to recognize the default Dataview marker in older notes after a custom field is configured."
+    },
+    {
+        "caseId": "completion-dataview-prior-field",
+        "path": "tasks[line=0].completedAt",
+        "elm": null,
+        "neo": 1774396800000,
+        "reason": "Neo reads the date from either completion or finished to preserve completion history across field changes. Elm only checks finished here."
+    },
+    {
+        "caseId": "completion-invalid",
+        "path": "tasks[line=1].title",
+        "elm": "Bad time",
+        "neo": "Bad time @completed(2026-01-01T25:30:00Z)",
+        "reason": "Neo leaves an impossible hour visible in the Markdown title so the user can correct it."
+    },
+    {
+        "caseId": "completion-invalid",
+        "path": "tasks[line=1].completedAt",
+        "elm": 1767317400000,
+        "neo": null,
+        "reason": "Neo rejects hour 25. Elm's ISO parser adds the hours to midnight and rolls the timestamp into the next day."
+    },
+    {
+        "caseId": "completion-negative-offset",
+        "path": "tasks[line=0].completedAt",
+        "elm": 1774492080000,
+        "neo": 1774495680000,
+        "reason": "Neo applies the minus sign to the full -03:30 offset, giving 03:28 UTC. Elm's pinned ISO library signs only the hours and uses -150 minutes, giving 02:28 UTC."
+    },
+    {
+        "caseId": "completion-utc",
+        "path": "tasks[line=2].title",
+        "elm": "Fraction @completed(2026-03-25T18:30:45.125Z)",
+        "neo": "Fraction",
+        "reason": "Neo recognizes ISO timestamps with fractional seconds as completion markers. CardBoard's time token stops before the decimal point."
+    },
+    {
+        "caseId": "completion-utc",
+        "path": "tasks[line=2].completedAt",
+        "elm": null,
+        "neo": 1774463445125,
+        "reason": "Neo preserves the supplied 125 milliseconds when reading a fractional UTC completion time."
+    },
+    {
+        "caseId": "due-compact-dataview",
+        "path": "tasks[line=0].title",
+        "elm": "Send [due::2026-03-26]",
+        "neo": "Send",
+        "reason": "Neo accepts the compact Dataview syntax without a space after the double colon. Elm expects a literal space."
+    },
+    {
+        "caseId": "due-compact-dataview",
+        "path": "tasks[line=0].due",
+        "elm": null,
+        "neo": "2026-03-26",
+        "reason": "Neo uses the valid date from the compact due field so the task retains its deadline."
+    },
+    {
+        "caseId": "due-compact-emoji",
+        "path": "tasks[line=0].title",
+        "elm": "Post 📅2026-03-26",
+        "neo": "Post",
+        "reason": "Neo allows the calendar emoji to touch the date and removes the recognized marker from the title. Elm requires a space."
+    },
+    {
+        "caseId": "due-compact-emoji",
+        "path": "tasks[line=0].due",
+        "elm": null,
+        "neo": "2026-03-26",
+        "reason": "Neo honors a valid calendar date with or without a space after the emoji so spacing does not hide a deadline."
+    },
+    {
+        "caseId": "fence-backticks",
+        "path": "tasks[line=1]",
+        "elm": {
+            "line": 1,
+            "title": "Example",
+            "tags": ["sample"],
+            "due": null,
+            "done": false,
+            "completedAt": null,
+            "autoComplete": false,
+            "subtasks": []
+        },
+        "neo": { "absent": true },
+        "reason": "Neo protects examples in backtick fences from card edits. Elm scans each line for a task prefix inside the fence."
+    },
+    {
+        "caseId": "fence-indented",
+        "path": "tasks[line=0].subtasks[line=2]",
+        "elm": {
+            "line": 2,
+            "title": "Example",
+            "tags": [],
+            "due": null,
+            "done": false,
+            "completedAt": null,
+            "autoComplete": false
+        },
+        "neo": { "absent": true },
+        "reason": "Neo keeps a fenced example in the parent's notes so it cannot be toggled as a child. Elm treats the indented checkbox as a subtask."
+    },
+    {
+        "caseId": "fence-tildes",
+        "path": "tasks[line=1]",
+        "elm": {
+            "line": 1,
+            "title": "Example",
+            "tags": [],
+            "due": null,
+            "done": true,
+            "completedAt": null,
+            "autoComplete": false,
+            "subtasks": []
+        },
+        "neo": { "absent": true },
+        "reason": "Neo also protects examples inside tilde fences from card edits. Elm recognizes the checked example."
+    },
+    {
+        "caseId": "hierarchy-empty-child-title",
+        "path": "tasks[line=0].subtasks[line=1]",
+        "elm": {
+            "line": 1,
+            "title": "",
+            "tags": ["child"],
+            "due": null,
+            "done": false,
+            "completedAt": null,
+            "autoComplete": false
+        },
+        "neo": { "absent": true },
+        "reason": "Neo requires a visible title for both parents and children, leaving the tag-only line in the notes. Elm rejects empty titles only at the top level."
+    },
+    {
+        "caseId": "link-nested-parentheses",
+        "path": "tasks[line=0].title",
+        "elm": "Read [notes ](https://example.org/a(b(c)d)e)",
+        "neo": "Read [notes #label](https://example.org/a(b(c)d)e)",
+        "reason": "Neo preserves the label of the Markdown link and follows the nested parentheses to the end of the destination."
+    },
+    {
+        "caseId": "link-nested-parentheses",
+        "path": "tasks[line=0].tags",
+        "elm": ["label", "real"],
+        "neo": ["real"],
+        "reason": "Neo collects #real after the link and leaves #label inside its display text."
+    },
+    {
+        "caseId": "link-quoted-title",
+        "path": "tasks[line=0].title",
+        "elm": "Read [manual](https://example.org/a\\(b \"title ) text\")",
+        "neo": "Read [manual](https://example.org/a\\(b \"title ) #inside text\")",
+        "reason": "Neo respects escapes and quotes in the destination so the closing parenthesis inside the quoted title cannot expose part of the link to token removal."
+    },
+    {
+        "caseId": "link-quoted-title",
+        "path": "tasks[line=0].tags",
+        "elm": ["inside", "outside"],
+        "neo": ["outside"],
+        "reason": "Neo ignores #inside in the quoted link title and resumes tag parsing after the closing parenthesis."
+    },
+    {
+        "caseId": "link-reference",
+        "path": "tasks[line=0].title",
+        "elm": "Check [sample text][docs]",
+        "neo": "Check [sample #literal text][docs]",
+        "reason": "Neo keeps the original text of a reference-style link, including the hashtag in its label."
+    },
+    {
+        "caseId": "link-reference",
+        "path": "tasks[line=0].tags",
+        "elm": ["literal", "public"],
+        "neo": ["public"],
+        "reason": "Neo excludes the reference link's label from task metadata, leaving #public as the only editable tag."
+    },
+    {
+        "caseId": "link-wiki",
+        "path": "tasks[line=0].title",
+        "elm": "Open [[Help#Intro|read first]]",
+        "neo": "Open [[Help#Intro|read #label first]]",
+        "reason": "Neo preserves the full wiki link alias when removing the trailing task tag."
+    },
+    {
+        "caseId": "link-wiki",
+        "path": "tasks[line=0].tags",
+        "elm": ["help", "label"],
+        "neo": ["help"],
+        "reason": "Neo keeps #label inside the wiki link alias out of the task's tag set."
+    },
+    {
+        "caseId": "properties-crlf",
+        "path": "tasks[line=3]",
+        "elm": { "absent": true },
+        "neo": {
+            "line": 3,
+            "title": "Report",
+            "tags": ["Work", "release"],
+            "due": null,
+            "done": false,
+            "completedAt": null,
+            "autoComplete": false,
+            "subtasks": []
+        },
+        "reason": "Neo splits CRLF as a single line ending and passes normalized YAML to the host callback. The checkbox is on line 3 and inherits Work."
+    },
+    {
+        "caseId": "properties-crlf",
+        "path": "tasks[line=4]",
+        "elm": {
+            "line": 4,
+            "title": "Report",
+            "tags": ["release"],
+            "due": null,
+            "done": false,
+            "completedAt": null,
+            "autoComplete": false,
+            "subtasks": []
+        },
+        "neo": { "absent": true },
+        "reason": "Elm misses the CRLF property tag and drops only the CR after the closing delimiter. The remaining LF shifts its reported row onto the trailing blank line, which Neo must leave untouched."
+    },
+    {
+        "caseId": "properties-hash-prefix",
+        "path": "tasks[line=3].tags",
+        "elm": ["work"],
+        "neo": ["Project", "work"],
+        "reason": "Neo accepts a leading # in a quoted property tag. Elm prepends another # before parsing and drops the resulting ##Project."
+    },
+    {
+        "caseId": "tag-plus-signs",
+        "path": "tasks[line=0].title",
+        "elm": "Learn ++",
+        "neo": "Learn",
+        "reason": "Neo consumes the plus signs as part of the language tag, keeping stray punctuation out of the title."
+    },
+    {
+        "caseId": "tag-plus-signs",
+        "path": "tasks[line=0].tags",
+        "elm": ["C"],
+        "neo": ["C++"],
+        "reason": "Neo supports symbols in tags so C++ remains distinct from C. Elm stops at the first plus sign."
+    },
+    {
+        "caseId": "tag-punctuation",
+        "path": "tasks[line=0].title",
+        "elm": "Check , then file .",
+        "neo": "Check, then file.",
+        "reason": "Neo removes one separator along with each tag so punctuation stays attached to the preceding word. Elm joins the remaining tokens with spaces."
+    },
+    {
+        "caseId": "title-internal-whitespace",
+        "path": "tasks[line=0].title",
+        "elm": "Read chapter seven",
+        "neo": "Read  chapter\tseven",
+        "reason": "Neo preserves spacing between words in the Markdown title. Elm joins the parsed words with single spaces."
+    }
+]

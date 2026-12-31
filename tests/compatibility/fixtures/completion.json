@@ -1,0 +1,135 @@
+[
+    {
+        "id": "completion-date",
+        "path": "Done.md",
+        "markdown": "- [x] Sent @completed(2026-03-25)",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "completion-utc",
+        "path": "Done.md",
+        "markdown": "- [x] Seconds @completed(2026-03-25T18:30:45Z)\n- [X] Minutes @completed(2026-03-25T18:30Z)\n- [x] Fraction @completed(2026-03-25T18:30:45.125Z)",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "completion-positive-offset",
+        "path": "Done.md",
+        "markdown": "- [x] Early @completed(2026-03-26T00:15:00+05:45)",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "completion-negative-offset",
+        "path": "Done.md",
+        "markdown": "- [X] Late @completed(2026-03-25T23:58:00-03:30)",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "completion-zone-less",
+        "path": "Done.md",
+        "markdown": "- [x] Local @completed(2026-03-25T18:30:00)",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "completion-epoch",
+        "path": "Done.md",
+        "markdown": "- [x] Epoch @completed(1970-01-01T00:00:00Z)",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "completion-invalid",
+        "path": "Done.md",
+        "markdown": "- [x] Bad day @completed(2025-02-29T12:15:00Z)\n- [x] Bad time @completed(2026-01-01T25:30:00Z)",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "completion-unchecked",
+        "path": "Done.md",
+        "markdown": "- [ ] Reopened @completed(2026-03-25T10:00:00Z)\n- [ ] Check ✅ 2026-03-25\n- [ ] Pending [completion:: 2026-03-25]",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "completion-mixed",
+        "path": "Done.md",
+        "markdown": "- [x] Shipped @completed(2026-03-25T10:00:00Z) ✅ 2026-03-26 [completion:: 2026-03-27] 📅 2026-03-31 ^ship",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "completion-emoji",
+        "path": "Done.md",
+        "markdown": "- [x] Finish ✅ 2026-03-25",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": true, "field": "completion" }
+    },
+    {
+        "id": "completion-dataview-default",
+        "path": "Done.md",
+        "markdown": "- [x] File [completion:: 2026-03-25] [due:: 2026-03-26]",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "completion-dataview-custom",
+        "path": "Done.md",
+        "markdown": "- [x] Parent [finished:: 2026-03-25]\n  - [X] Child [finished:: 2026-03-24]",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "finished" }
+    },
+    {
+        "id": "completion-dataview-prior-field",
+        "path": "Done.md",
+        "markdown": "- [x] Archived [completion:: 2026-03-25]",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "finished" }
+    },
+    {
+        "id": "completion-dataview-off",
+        "path": "Done.md",
+        "markdown": "- [x] Archived [finished:: 2026-03-25]",
+        "fileDate": null,
+        "dataview": { "tracking": false, "emoji": false, "field": "finished" }
+    },
+    {
+        "id": "completion-dataview-emoji",
+        "path": "Done.md",
+        "markdown": "- [x] Archived [finished:: 2026-03-25]\n- [x] New ✅ 2026-03-26",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": true, "field": "finished" }
+    },
+    {
+        "id": "autocomplete-enabled",
+        "path": "Done.md",
+        "markdown": "- [ ] Parent @autocomplete(true)\n  - [x] First ✅ 2026-03-24\n  - [x] Last ✅ 2026-03-25",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "autocomplete-false",
+        "path": "Done.md",
+        "markdown": "- [ ] Manual @autocomplete(false)\n  - [ ] Child @autocomplete(true)",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "autocomplete-invalid",
+        "path": "Done.md",
+        "markdown": "- [ ] Ask @autocomplete(maybe)\n- [ ] Explain @autocomplete(true).",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "autocomplete-repeated",
+        "path": "Done.md",
+        "markdown": "- [ ] First @autocomplete(true) @autocomplete(false)\n- [ ] Second @autocomplete(false) @autocomplete(true)",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    }
+]
