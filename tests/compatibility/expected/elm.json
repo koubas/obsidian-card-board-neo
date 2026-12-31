@@ -1,0 +1,2516 @@
+{
+    "formatVersion": 1,
+    "revision": "fe34e81163474dc8f12e67a2b720ab0f42e98f7b",
+    "cases": [
+        {
+            "id": "autocomplete-enabled",
+            "input": {
+                "path": "Done.md",
+                "markdown": "- [ ] Parent @autocomplete(true)\n  - [x] First ✅ 2026-03-24\n  - [x] Last ✅ 2026-03-25",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Parent",
+                    "tags": [],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": true,
+                    "subtasks": [
+                        {
+                            "line": 1,
+                            "title": "First",
+                            "tags": [],
+                            "due": null,
+                            "done": true,
+                            "completedAt": 1774310400000,
+                            "autoComplete": false
+                        },
+                        {
+                            "line": 2,
+                            "title": "Last",
+                            "tags": [],
+                            "due": null,
+                            "done": true,
+                            "completedAt": 1774396800000,
+                            "autoComplete": false
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "autocomplete-false",
+            "input": {
+                "path": "Done.md",
+                "markdown": "- [ ] Manual @autocomplete(false)\n  - [ ] Child @autocomplete(true)",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Manual",
+                    "tags": [],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": [
+                        {
+                            "line": 1,
+                            "title": "Child",
+                            "tags": [],
+                            "due": null,
+                            "done": false,
+                            "completedAt": null,
+                            "autoComplete": true
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "autocomplete-invalid",
+            "input": {
+                "path": "Done.md",
+                "markdown": "- [ ] Ask @autocomplete(maybe)\n- [ ] Explain @autocomplete(true).",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Ask @autocomplete(maybe)",
+                    "tags": [],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                },
+                {
+                    "line": 1,
+                    "title": "Explain @autocomplete(true).",
+                    "tags": [],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "autocomplete-repeated",
+            "input": {
+                "path": "Done.md",
+                "markdown": "- [ ] First @autocomplete(true) @autocomplete(false)\n- [ ] Second @autocomplete(false) @autocomplete(true)",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "First",
+                    "tags": [],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                },
+                {
+                    "line": 1,
+                    "title": "Second",
+                    "tags": [],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": true,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "block-id-only",
+            "input": {
+                "path": "List.md",
+                "markdown": "- [ ] ^my-block",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": []
+        },
+        {
+            "id": "block-id-trailing",
+            "input": {
+                "path": "List.md",
+                "markdown": "- [ ] Read chapter #Book @due(2026-03-26) ^read-7\n  + [X] Read appendix ^a1\n",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Read chapter",
+                    "tags": ["Book"],
+                    "due": "2026-03-26",
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": [
+                        {
+                            "line": 1,
+                            "title": "Read appendix",
+                            "tags": [],
+                            "due": null,
+                            "done": true,
+                            "completedAt": null,
+                            "autoComplete": false
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "bullet-dash-checked",
+            "input": {
+                "path": "List.md",
+                "markdown": "- [x] Book tickets",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Book tickets",
+                    "tags": [],
+                    "due": null,
+                    "done": true,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "bullet-extra-spaces",
+            "input": {
+                "path": "List.md",
+                "markdown": "-   [ ] Open #Inbox",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": []
+        },
+        {
+            "id": "bullet-mixed",
+            "input": {
+                "path": "List.md",
+                "markdown": "- [ ] First\n+ [X] Second\n* [x] Third\n- [ ] Fourth\n",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "First",
+                    "tags": [],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                },
+                {
+                    "line": 1,
+                    "title": "Second",
+                    "tags": [],
+                    "due": null,
+                    "done": true,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                },
+                {
+                    "line": 2,
+                    "title": "Third",
+                    "tags": [],
+                    "due": null,
+                    "done": true,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                },
+                {
+                    "line": 3,
+                    "title": "Fourth",
+                    "tags": [],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "bullet-numbered",
+            "input": {
+                "path": "List.md",
+                "markdown": "1. [ ] First\n2) [x] Second\n- [ ] Follow up",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 2,
+                    "title": "Follow up",
+                    "tags": [],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "bullet-plus",
+            "input": {
+                "path": "List.md",
+                "markdown": "+ [ ] Pack lunch",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Pack lunch",
+                    "tags": [],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "bullet-star-uppercase",
+            "input": {
+                "path": "List.md",
+                "markdown": "* [X] Choose route",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Choose route",
+                    "tags": [],
+                    "due": null,
+                    "done": true,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "bullet-tab",
+            "input": {
+                "path": "List.md",
+                "markdown": "*\t[x] Done",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": []
+        },
+        {
+            "id": "checkbox-custom-states",
+            "input": {
+                "path": "List.md",
+                "markdown": "- [-] Cancelled\n- [>] Deferred\n- [/] In progress",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": []
+        },
+        {
+            "id": "checkbox-extra-space-after",
+            "input": {
+                "path": "List.md",
+                "markdown": "- [ ]   \t Start later   ",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Start later",
+                    "tags": [],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "checkbox-no-space-after",
+            "input": {
+                "path": "List.md",
+                "markdown": "- [ ]No gap",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": []
+        },
+        {
+            "id": "checkbox-no-space-before",
+            "input": {
+                "path": "List.md",
+                "markdown": "-[ ] No gap",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": []
+        },
+        {
+            "id": "checkbox-tab-after",
+            "input": {
+                "path": "List.md",
+                "markdown": "- [ ]\tTab after box",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": []
+        },
+        {
+            "id": "code-double-backticks",
+            "input": {
+                "path": "Examples.md",
+                "markdown": "- [ ] Document ``a ` #literal ` b`` #docs",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Document ``a ` ` b``",
+                    "tags": ["docs", "literal"],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "code-inline",
+            "input": {
+                "path": "Examples.md",
+                "markdown": "- [ ] Explain `use #example @due(2026-03-26) here` #docs",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Explain `use here`",
+                    "tags": ["docs", "example"],
+                    "due": "2026-03-26",
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "comment-html",
+            "input": {
+                "path": "Examples.md",
+                "markdown": "- [ ] Publish <!-- keep #private here --> #public",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Publish <!-- keep here -->",
+                    "tags": ["private", "public"],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "comment-html-adjacent",
+            "input": {
+                "path": "Examples.md",
+                "markdown": "- [ ] Ship #todo<!-- private #hidden --> #work",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Ship <!-- private -->",
+                    "tags": ["hidden", "todo", "work"],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "comment-html-block",
+            "input": {
+                "path": "Examples.md",
+                "markdown": "<!--\n- [ ] Draft #private\n-->\n- [ ] Publish #public",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 1,
+                    "title": "Draft",
+                    "tags": ["private"],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                },
+                {
+                    "line": 3,
+                    "title": "Publish",
+                    "tags": ["public"],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "comment-obsidian",
+            "input": {
+                "path": "Examples.md",
+                "markdown": "- [ ] Publish %% keep #private here %% #public",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Publish %% keep here %%",
+                    "tags": ["private", "public"],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "comment-obsidian-block",
+            "input": {
+                "path": "Examples.md",
+                "markdown": "%%\n- [x] Hidden\n%%\n- [ ] Visible",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 1,
+                    "title": "Hidden",
+                    "tags": [],
+                    "due": null,
+                    "done": true,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                },
+                {
+                    "line": 3,
+                    "title": "Visible",
+                    "tags": [],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "completion-dataview-custom",
+            "input": {
+                "path": "Done.md",
+                "markdown": "- [x] Parent [finished:: 2026-03-25]\n  - [X] Child [finished:: 2026-03-24]",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "finished" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Parent",
+                    "tags": [],
+                    "due": null,
+                    "done": true,
+                    "completedAt": 1774396800000,
+                    "autoComplete": false,
+                    "subtasks": [
+                        {
+                            "line": 1,
+                            "title": "Child",
+                            "tags": [],
+                            "due": null,
+                            "done": true,
+                            "completedAt": 1774310400000,
+                            "autoComplete": false
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "completion-dataview-default",
+            "input": {
+                "path": "Done.md",
+                "markdown": "- [x] File [completion:: 2026-03-25] [due:: 2026-03-26]",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "File",
+                    "tags": [],
+                    "due": "2026-03-26",
+                    "done": true,
+                    "completedAt": 1774396800000,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "completion-dataview-emoji",
+            "input": {
+                "path": "Done.md",
+                "markdown": "- [x] Archived [finished:: 2026-03-25]\n- [x] New ✅ 2026-03-26",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": true, "field": "finished" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Archived [finished:: 2026-03-25]",
+                    "tags": [],
+                    "due": null,
+                    "done": true,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                },
+                {
+                    "line": 1,
+                    "title": "New",
+                    "tags": [],
+                    "due": null,
+                    "done": true,
+                    "completedAt": 1774483200000,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "completion-dataview-off",
+            "input": {
+                "path": "Done.md",
+                "markdown": "- [x] Archived [finished:: 2026-03-25]",
+                "fileDate": null,
+                "dataview": { "tracking": false, "emoji": false, "field": "finished" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Archived [finished:: 2026-03-25]",
+                    "tags": [],
+                    "due": null,
+                    "done": true,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "completion-dataview-prior-field",
+            "input": {
+                "path": "Done.md",
+                "markdown": "- [x] Archived [completion:: 2026-03-25]",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "finished" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Archived [completion:: 2026-03-25]",
+                    "tags": [],
+                    "due": null,
+                    "done": true,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "completion-date",
+            "input": {
+                "path": "Done.md",
+                "markdown": "- [x] Sent @completed(2026-03-25)",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Sent",
+                    "tags": [],
+                    "due": null,
+                    "done": true,
+                    "completedAt": 1774396800000,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "completion-emoji",
+            "input": {
+                "path": "Done.md",
+                "markdown": "- [x] Finish ✅ 2026-03-25",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": true, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Finish",
+                    "tags": [],
+                    "due": null,
+                    "done": true,
+                    "completedAt": 1774396800000,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "completion-epoch",
+            "input": {
+                "path": "Done.md",
+                "markdown": "- [x] Epoch @completed(1970-01-01T00:00:00Z)",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Epoch",
+                    "tags": [],
+                    "due": null,
+                    "done": true,
+                    "completedAt": 0,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "completion-invalid",
+            "input": {
+                "path": "Done.md",
+                "markdown": "- [x] Bad day @completed(2025-02-29T12:15:00Z)\n- [x] Bad time @completed(2026-01-01T25:30:00Z)",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Bad day @completed(2025-02-29T12:15:00Z)",
+                    "tags": [],
+                    "due": null,
+                    "done": true,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                },
+                {
+                    "line": 1,
+                    "title": "Bad time",
+                    "tags": [],
+                    "due": null,
+                    "done": true,
+                    "completedAt": 1767317400000,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "completion-mixed",
+            "input": {
+                "path": "Done.md",
+                "markdown": "- [x] Shipped @completed(2026-03-25T10:00:00Z) ✅ 2026-03-26 [completion:: 2026-03-27] 📅 2026-03-31 ^ship",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Shipped",
+                    "tags": [],
+                    "due": "2026-03-31",
+                    "done": true,
+                    "completedAt": 1774432800000,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "completion-negative-offset",
+            "input": {
+                "path": "Done.md",
+                "markdown": "- [X] Late @completed(2026-03-25T23:58:00-03:30)",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Late",
+                    "tags": [],
+                    "due": null,
+                    "done": true,
+                    "completedAt": 1774492080000,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "completion-positive-offset",
+            "input": {
+                "path": "Done.md",
+                "markdown": "- [x] Early @completed(2026-03-26T00:15:00+05:45)",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Early",
+                    "tags": [],
+                    "due": null,
+                    "done": true,
+                    "completedAt": 1774463400000,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "completion-unchecked",
+            "input": {
+                "path": "Done.md",
+                "markdown": "- [ ] Reopened @completed(2026-03-25T10:00:00Z)\n- [ ] Check ✅ 2026-03-25\n- [ ] Pending [completion:: 2026-03-25]",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Reopened",
+                    "tags": [],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                },
+                {
+                    "line": 1,
+                    "title": "Check",
+                    "tags": [],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                },
+                {
+                    "line": 2,
+                    "title": "Pending",
+                    "tags": [],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "completion-utc",
+            "input": {
+                "path": "Done.md",
+                "markdown": "- [x] Seconds @completed(2026-03-25T18:30:45Z)\n- [X] Minutes @completed(2026-03-25T18:30Z)\n- [x] Fraction @completed(2026-03-25T18:30:45.125Z)",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Seconds",
+                    "tags": [],
+                    "due": null,
+                    "done": true,
+                    "completedAt": 1774463445000,
+                    "autoComplete": false,
+                    "subtasks": []
+                },
+                {
+                    "line": 1,
+                    "title": "Minutes",
+                    "tags": [],
+                    "due": null,
+                    "done": true,
+                    "completedAt": 1774463400000,
+                    "autoComplete": false,
+                    "subtasks": []
+                },
+                {
+                    "line": 2,
+                    "title": "Fraction @completed(2026-03-25T18:30:45.125Z)",
+                    "tags": [],
+                    "due": null,
+                    "done": true,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "completion-zone-less",
+            "input": {
+                "path": "Done.md",
+                "markdown": "- [x] Local @completed(2026-03-25T18:30:00)",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Local",
+                    "tags": [],
+                    "due": null,
+                    "done": true,
+                    "completedAt": 1774463400000,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "due-compact-dataview",
+            "input": {
+                "path": "Dates.md",
+                "markdown": "- [ ] Send [due::2026-03-26]",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Send [due::2026-03-26]",
+                    "tags": [],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "due-compact-emoji",
+            "input": {
+                "path": "Dates.md",
+                "markdown": "- [ ] Post 📅2026-03-26",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Post 📅2026-03-26",
+                    "tags": [],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "due-dataview",
+            "input": {
+                "path": "Dates.md",
+                "markdown": "- [ ] Plan [due:: 2026-03-26] #work",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Plan",
+                    "tags": ["work"],
+                    "due": "2026-03-26",
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "due-inherited",
+            "input": {
+                "path": "Daily/2026-03-26.md",
+                "markdown": "- [ ] Parent\n  - [ ] Child\n  - [ ] Later @due(2026-04-02)",
+                "fileDate": "2026-03-26",
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Parent",
+                    "tags": [],
+                    "due": "2026-03-26",
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": [
+                        {
+                            "line": 1,
+                            "title": "Child",
+                            "tags": [],
+                            "due": "2026-03-26",
+                            "done": false,
+                            "completedAt": null,
+                            "autoComplete": false
+                        },
+                        {
+                            "line": 2,
+                            "title": "Later",
+                            "tags": [],
+                            "due": "2026-04-02",
+                            "done": false,
+                            "completedAt": null,
+                            "autoComplete": false
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "due-invalid-day",
+            "input": {
+                "path": "Daily/2026-02-28.md",
+                "markdown": "- [ ] Check date @due(2026-02-29)",
+                "fileDate": "2026-02-28",
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Check date @due(2026-02-29)",
+                    "tags": [],
+                    "due": "2026-02-28",
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "due-invalid-month",
+            "input": {
+                "path": "Dates.md",
+                "markdown": "- [ ] Check [due:: 2026-13-01]\n- [ ] Fix 📅 2026-04-31",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Check [due:: 2026-13-01]",
+                    "tags": [],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                },
+                {
+                    "line": 1,
+                    "title": "Fix 📅 2026-04-31",
+                    "tags": [],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "due-last-none",
+            "input": {
+                "path": "Daily/2026-03-26.md",
+                "markdown": "- [ ] Clear 📅 2026-04-07 @due(none)",
+                "fileDate": "2026-03-26",
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Clear",
+                    "tags": [],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "due-leap-day",
+            "input": {
+                "path": "Dates.md",
+                "markdown": "- [ ] Leap year @due(2028-02-29)",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Leap year",
+                    "tags": [],
+                    "due": "2028-02-29",
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "due-mixed",
+            "input": {
+                "path": "Daily/2026-03-26.md",
+                "markdown": "- [ ] Reschedule @due(2026-04-01) [due:: 2026-04-03] 📅 2026-04-07 #work",
+                "fileDate": "2026-03-26",
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Reschedule",
+                    "tags": ["work"],
+                    "due": "2026-04-07",
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "due-none",
+            "input": {
+                "path": "Daily/2026-03-26.md",
+                "markdown": "- [ ] Someday @due(none)\n  - [ ] Inherit\n  - [ ] Suppress @due(none)",
+                "fileDate": "2026-03-26",
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Someday",
+                    "tags": [],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": [
+                        {
+                            "line": 1,
+                            "title": "Inherit",
+                            "tags": [],
+                            "due": "2026-03-26",
+                            "done": false,
+                            "completedAt": null,
+                            "autoComplete": false
+                        },
+                        {
+                            "line": 2,
+                            "title": "Suppress",
+                            "tags": [],
+                            "due": null,
+                            "done": false,
+                            "completedAt": null,
+                            "autoComplete": false
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "due-override",
+            "input": {
+                "path": "Daily/2026-03-26.md",
+                "markdown": "- [ ] File report @due(2026-04-01) ^report",
+                "fileDate": "2026-03-26",
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "File report",
+                    "tags": [],
+                    "due": "2026-04-01",
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "due-punctuation",
+            "input": {
+                "path": "Dates.md",
+                "markdown": "- [ ] Ship @due(2026-03-26).",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Ship @due(2026-03-26).",
+                    "tags": [],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "due-scheduled",
+            "input": {
+                "path": "Dates.md",
+                "markdown": "- [ ] Prepare ⏳ 2026-03-24 📅 2026-03-26",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Prepare ⏳ 2026-03-24",
+                    "tags": [],
+                    "due": "2026-03-26",
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "due-tasks",
+            "input": {
+                "path": "Dates.md",
+                "markdown": "- [ ] Pay bill 📅 2026-03-26",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Pay bill",
+                    "tags": [],
+                    "due": "2026-03-26",
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "fence-backticks",
+            "input": {
+                "path": "Guide.md",
+                "markdown": "```md\n- [ ] Example #sample\n```\n- [ ] Real #work",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 1,
+                    "title": "Example",
+                    "tags": ["sample"],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                },
+                {
+                    "line": 3,
+                    "title": "Real",
+                    "tags": ["work"],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "fence-indented",
+            "input": {
+                "path": "Guide.md",
+                "markdown": "- [ ] Read guide\n  ```md\n  - [ ] Example\n  ```\n  - [x] Real child",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Read guide",
+                    "tags": [],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": [
+                        {
+                            "line": 2,
+                            "title": "Example",
+                            "tags": [],
+                            "due": null,
+                            "done": false,
+                            "completedAt": null,
+                            "autoComplete": false
+                        },
+                        {
+                            "line": 4,
+                            "title": "Real child",
+                            "tags": [],
+                            "due": null,
+                            "done": true,
+                            "completedAt": null,
+                            "autoComplete": false
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "fence-tildes",
+            "input": {
+                "path": "Guide.md",
+                "markdown": "~~~\n* [X] Example\n~~~\n+ [ ] Real",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 1,
+                    "title": "Example",
+                    "tags": [],
+                    "due": null,
+                    "done": true,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                },
+                {
+                    "line": 3,
+                    "title": "Real",
+                    "tags": [],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "hierarchy-blank-lines",
+            "input": {
+                "path": "Plan.md",
+                "markdown": "- [ ] Parent\n\n  - [x] One\n\n  Details\n\n  - [ ] Two\n\n- [ ] Next",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Parent",
+                    "tags": [],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": [
+                        {
+                            "line": 2,
+                            "title": "One",
+                            "tags": [],
+                            "due": null,
+                            "done": true,
+                            "completedAt": null,
+                            "autoComplete": false
+                        },
+                        {
+                            "line": 6,
+                            "title": "Two",
+                            "tags": [],
+                            "due": null,
+                            "done": false,
+                            "completedAt": null,
+                            "autoComplete": false
+                        }
+                    ]
+                },
+                {
+                    "line": 8,
+                    "title": "Next",
+                    "tags": [],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "hierarchy-deep-indent",
+            "input": {
+                "path": "Plan.md",
+                "markdown": "- [ ] Parent #main\n  - [ ] Child #one\n    + [X] Deeper #two\n\t* [ ] Sibling #three",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Parent",
+                    "tags": ["main"],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": [
+                        {
+                            "line": 1,
+                            "title": "Child",
+                            "tags": ["one"],
+                            "due": null,
+                            "done": false,
+                            "completedAt": null,
+                            "autoComplete": false
+                        },
+                        {
+                            "line": 2,
+                            "title": "Deeper",
+                            "tags": ["two"],
+                            "due": null,
+                            "done": true,
+                            "completedAt": null,
+                            "autoComplete": false
+                        },
+                        {
+                            "line": 3,
+                            "title": "Sibling",
+                            "tags": ["three"],
+                            "due": null,
+                            "done": false,
+                            "completedAt": null,
+                            "autoComplete": false
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "hierarchy-empty-child-title",
+            "input": {
+                "path": "Plan.md",
+                "markdown": "- [ ] Parent\n  - [ ] #child\n  - [ ] Visible",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Parent",
+                    "tags": [],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": [
+                        {
+                            "line": 1,
+                            "title": "",
+                            "tags": ["child"],
+                            "due": null,
+                            "done": false,
+                            "completedAt": null,
+                            "autoComplete": false
+                        },
+                        {
+                            "line": 2,
+                            "title": "Visible",
+                            "tags": [],
+                            "due": null,
+                            "done": false,
+                            "completedAt": null,
+                            "autoComplete": false
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "hierarchy-multiple-parents",
+            "input": {
+                "path": "Plan.md",
+                "markdown": "- [ ] First\n\t- [ ] Review\n- [x] Second\n\t- [x] Review\n- [ ] Third",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "First",
+                    "tags": [],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": [
+                        {
+                            "line": 1,
+                            "title": "Review",
+                            "tags": [],
+                            "due": null,
+                            "done": false,
+                            "completedAt": null,
+                            "autoComplete": false
+                        }
+                    ]
+                },
+                {
+                    "line": 2,
+                    "title": "Second",
+                    "tags": [],
+                    "due": null,
+                    "done": true,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": [
+                        {
+                            "line": 3,
+                            "title": "Review",
+                            "tags": [],
+                            "due": null,
+                            "done": true,
+                            "completedAt": null,
+                            "autoComplete": false
+                        }
+                    ]
+                },
+                {
+                    "line": 4,
+                    "title": "Third",
+                    "tags": [],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "hierarchy-notes",
+            "input": {
+                "path": "Plan.md",
+                "markdown": "- [ ] Book trip\n  See [[Routes]] #note @due(2026-07-01)\n  - Plain list item\n  - [ ] Ask Sam #travel\n  More notes\n- [ ] Confirm",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Book trip",
+                    "tags": [],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": [
+                        {
+                            "line": 3,
+                            "title": "Ask Sam",
+                            "tags": ["travel"],
+                            "due": null,
+                            "done": false,
+                            "completedAt": null,
+                            "autoComplete": false
+                        }
+                    ]
+                },
+                {
+                    "line": 5,
+                    "title": "Confirm",
+                    "tags": [],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "lines-crlf",
+            "input": {
+                "path": "Plan.md",
+                "markdown": "# Plan\r\n\r\n- [ ] First #A\r\n\t- [x] Child #B\r\n\r\n- [X] Last\r\n",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 2,
+                    "title": "First",
+                    "tags": ["A"],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": [
+                        {
+                            "line": 3,
+                            "title": "Child",
+                            "tags": ["B"],
+                            "due": null,
+                            "done": true,
+                            "completedAt": null,
+                            "autoComplete": false
+                        }
+                    ]
+                },
+                {
+                    "line": 5,
+                    "title": "Last",
+                    "tags": [],
+                    "due": null,
+                    "done": true,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "lines-lf",
+            "input": {
+                "path": "Plan.md",
+                "markdown": "# Plan\n\n- [ ] First #A\n\t- [x] Child #B\n\n- [X] Last\n",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 2,
+                    "title": "First",
+                    "tags": ["A"],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": [
+                        {
+                            "line": 3,
+                            "title": "Child",
+                            "tags": ["B"],
+                            "due": null,
+                            "done": true,
+                            "completedAt": null,
+                            "autoComplete": false
+                        }
+                    ]
+                },
+                {
+                    "line": 5,
+                    "title": "Last",
+                    "tags": [],
+                    "due": null,
+                    "done": true,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "lines-no-final-newline",
+            "input": {
+                "path": "Plan.md",
+                "markdown": "\n\nA paragraph\n- [ ] Final line #Inbox",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 3,
+                    "title": "Final line",
+                    "tags": ["Inbox"],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "link-nested-parentheses",
+            "input": {
+                "path": "Examples.md",
+                "markdown": "- [ ] Read [notes #label](https://example.org/a(b(c)d)e) #real",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Read [notes ](https://example.org/a(b(c)d)e)",
+                    "tags": ["label", "real"],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "link-quoted-title",
+            "input": {
+                "path": "Examples.md",
+                "markdown": "- [ ] Read [manual](https://example.org/a\\(b \"title ) #inside text\") #outside",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Read [manual](https://example.org/a\\(b \"title ) text\")",
+                    "tags": ["inside", "outside"],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "link-reference",
+            "input": {
+                "path": "Examples.md",
+                "markdown": "- [ ] Check [sample #literal text][docs] #public\n\n[docs]: https://example.org",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Check [sample text][docs]",
+                    "tags": ["literal", "public"],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "link-unfinished",
+            "input": {
+                "path": "Examples.md",
+                "markdown": "- [ ] Fix [unfinished](https://example.org/path #review",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Fix [unfinished](https://example.org/path",
+                    "tags": ["review"],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "link-wiki",
+            "input": {
+                "path": "Examples.md",
+                "markdown": "- [ ] Open [[Help#Intro|read #label first]] #help",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Open [[Help#Intro|read first]]",
+                    "tags": ["help", "label"],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "note-without-tasks",
+            "input": {
+                "path": "Notes/No tasks.md",
+                "markdown": "# Shopping\r\n\r\n- Apples\r\n",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": []
+        },
+        {
+            "id": "orphan-after-paragraph",
+            "input": {
+                "path": "Plan.md",
+                "markdown": "- [ ] Parent\n  - [ ] Child\nNew paragraph\n  - [ ] Orphan\n",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Parent",
+                    "tags": [],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": [
+                        {
+                            "line": 1,
+                            "title": "Child",
+                            "tags": [],
+                            "due": null,
+                            "done": false,
+                            "completedAt": null,
+                            "autoComplete": false
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "orphan-indented",
+            "input": {
+                "path": "List.md",
+                "markdown": "  - [ ] Orphan\n\t* [x] Another orphan\n- [ ] Root",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 2,
+                    "title": "Root",
+                    "tags": [],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "parent-with-frontmatter-and-child",
+            "input": {
+                "path": "Notes/Release.md",
+                "markdown": "---\ntags: [Release]\n---\n\n- [ ] Prepare release #Parent @due(2026-03-26) @autocomplete(true)\n\t- [x] Write notes #Child @completed(2026-03-25T18:30:00+01:00)\n",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" },
+                "yaml": { "text": "tags: [Release]", "value": { "tags": ["Release"] } }
+            },
+            "tasks": [
+                {
+                    "line": 4,
+                    "title": "Prepare release",
+                    "tags": ["Parent", "Release"],
+                    "due": "2026-03-26",
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": true,
+                    "subtasks": [
+                        {
+                            "line": 5,
+                            "title": "Write notes",
+                            "tags": ["Child", "Release"],
+                            "due": null,
+                            "done": true,
+                            "completedAt": 1774459800000,
+                            "autoComplete": false
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "plain-task",
+            "input": {
+                "path": "Notes/Plain.md",
+                "markdown": "- [ ] Buy apples\n",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Buy apples",
+                    "tags": [],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "properties-commas",
+            "input": {
+                "path": "Project.md",
+                "markdown": "---\ntags: team, project/alpha\n---\n- [ ] Call",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" },
+                "yaml": { "text": "tags: team, project/alpha", "value": { "tags": "team, project/alpha" } }
+            },
+            "tasks": [
+                {
+                    "line": 3,
+                    "title": "Call",
+                    "tags": ["project/alpha", "team"],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "properties-crlf",
+            "input": {
+                "path": "Project.md",
+                "markdown": "---\r\ntags: [Work]\r\n---\r\n- [ ] Report #release\r\n",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" },
+                "yaml": { "text": "tags: [Work]", "value": { "tags": ["Work"] } }
+            },
+            "tasks": [
+                {
+                    "line": 4,
+                    "title": "Report",
+                    "tags": ["release"],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "properties-hash-prefix",
+            "input": {
+                "path": "Project.md",
+                "markdown": "---\ntags: ['#Project', work]\n---\n- [ ] Review",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" },
+                "yaml": { "text": "tags: ['#Project', work]", "value": { "tags": ["#Project", "work"] } }
+            },
+            "tasks": [
+                {
+                    "line": 3,
+                    "title": "Review",
+                    "tags": ["work"],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "properties-inline",
+            "input": {
+                "path": "Project.md",
+                "markdown": "---\ntags: [work, other, work]\n---\n- [ ] Start #work #Now",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" },
+                "yaml": {
+                    "text": "tags: [work, other, work]",
+                    "value": { "tags": ["work", "other", "work"] }
+                }
+            },
+            "tasks": [
+                {
+                    "line": 3,
+                    "title": "Start",
+                    "tags": ["Now", "other", "work"],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "properties-leading-blank",
+            "input": {
+                "path": "Project.md",
+                "markdown": "\n---\ntags: [Daily]\n---\n- [ ] First line of body\n",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" },
+                "yaml": { "text": "tags: [Daily]", "value": { "tags": ["Daily"] } }
+            },
+            "tasks": [
+                {
+                    "line": 4,
+                    "title": "First line of body",
+                    "tags": ["Daily"],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "properties-list",
+            "input": {
+                "path": "Project.md",
+                "markdown": "---\ntags:\n  - Project\n  - team/a\n---\n- [ ] Plan #local\n  - [x] Ask #child",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" },
+                "yaml": {
+                    "text": "tags:\n  - Project\n  - team/a",
+                    "value": { "tags": ["Project", "team/a"] }
+                }
+            },
+            "tasks": [
+                {
+                    "line": 5,
+                    "title": "Plan",
+                    "tags": ["Project", "local", "team/a"],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": [
+                        {
+                            "line": 6,
+                            "title": "Ask",
+                            "tags": ["Project", "child", "team/a"],
+                            "due": null,
+                            "done": true,
+                            "completedAt": null,
+                            "autoComplete": false
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "properties-no-tags",
+            "input": {
+                "path": "Project.md",
+                "markdown": "---\ntitle: Test\npriority: 2\n---\n\n# Tasks\n- [ ] Review #work",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" },
+                "yaml": { "text": "title: Test\npriority: 2", "value": { "title": "Test", "priority": 2 } }
+            },
+            "tasks": [
+                {
+                    "line": 6,
+                    "title": "Review",
+                    "tags": ["work"],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "properties-yaml-error",
+            "input": {
+                "path": "Project.md",
+                "markdown": "---\ntags: [broken\n---\n- [ ] Still visible #local",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" },
+                "yaml": { "text": "tags: [broken", "error": true }
+            },
+            "tasks": [
+                {
+                    "line": 3,
+                    "title": "Still visible",
+                    "tags": ["local"],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "properties-yaml-task-example",
+            "input": {
+                "path": "Project.md",
+                "markdown": "---\nexample: |\n  - [ ] Example\ntags: [Note]\n---\n- [ ] Only task",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" },
+                "yaml": {
+                    "text": "example: |\n  - [ ] Example\ntags: [Note]",
+                    "value": { "example": "- [ ] Example\n", "tags": ["Note"] }
+                }
+            },
+            "tasks": [
+                {
+                    "line": 5,
+                    "title": "Only task",
+                    "tags": ["Note"],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "tag-before-title",
+            "input": {
+                "path": "Tags.md",
+                "markdown": "- [ ] #first Read #middle notes #last",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Read notes",
+                    "tags": ["first", "last", "middle"],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "tag-case",
+            "input": {
+                "path": "Tags.md",
+                "markdown": "- [ ] Check case #Work #work #WORK #Work",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Check case",
+                    "tags": ["WORK", "Work", "work"],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "tag-combining-mark",
+            "input": {
+                "path": "Tags.md",
+                "markdown": "- [ ] Compare spelling #café #café",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Compare spelling",
+                    "tags": ["café", "café"],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "tag-digits-and-letters",
+            "input": {
+                "path": "Tags.md",
+                "markdown": "- [ ] Review #123a #v2 #2026/03",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Review",
+                    "tags": ["123a", "2026/03", "v2"],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "tag-emoji",
+            "input": {
+                "path": "Tags.md",
+                "markdown": "- [ ] Triage #Status/🔥Active #👩‍💻",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Triage",
+                    "tags": ["Status/🔥Active", "👩‍💻"],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "tag-inline-hash",
+            "input": {
+                "path": "Tags.md",
+                "markdown": "- [ ] Try C# and https://example.org/page#section #dev",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Try C# and https://example.org/page#section",
+                    "tags": ["dev"],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "tag-nested",
+            "input": {
+                "path": "Tags.md",
+                "markdown": "- [ ] Sort queue #Team_A/Status/In-Progress #Team_A/Status",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Sort queue",
+                    "tags": ["Team_A/Status", "Team_A/Status/In-Progress"],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "tag-numeric",
+            "input": {
+                "path": "Tags.md",
+                "markdown": "- [ ] Check ticket #123 #0042 #support",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Check ticket #123 #0042",
+                    "tags": ["support"],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "tag-plus-signs",
+            "input": {
+                "path": "Tags.md",
+                "markdown": "- [ ] Learn #C++",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Learn ++",
+                    "tags": ["C"],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "tag-punctuation",
+            "input": {
+                "path": "Tags.md",
+                "markdown": "- [ ] Check #label, then file #later.",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Check , then file .",
+                    "tags": ["label", "later"],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "tag-repeated",
+            "input": {
+                "path": "Tags.md",
+                "markdown": "- [ ] Take #work notes #work #work #archive",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Take notes",
+                    "tags": ["archive", "work"],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "tag-subtask-scope",
+            "input": {
+                "path": "Tags.md",
+                "markdown": "- [ ] Parent #A #shared\n  - [ ] First #B #shared\n  - [x] Second #C\n- [ ] Next",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Parent",
+                    "tags": ["A", "shared"],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": [
+                        {
+                            "line": 1,
+                            "title": "First",
+                            "tags": ["B", "shared"],
+                            "due": null,
+                            "done": false,
+                            "completedAt": null,
+                            "autoComplete": false
+                        },
+                        {
+                            "line": 2,
+                            "title": "Second",
+                            "tags": ["C"],
+                            "due": null,
+                            "done": true,
+                            "completedAt": null,
+                            "autoComplete": false
+                        }
+                    ]
+                },
+                {
+                    "line": 3,
+                    "title": "Next",
+                    "tags": [],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "tag-unicode",
+            "input": {
+                "path": "Cesty/Žilina.md",
+                "markdown": "- [ ] Zarezervovať cestu #Žilina #東京/駅 #café",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Zarezervovať cestu",
+                    "tags": ["café", "Žilina", "東京/駅"],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "title-empty",
+            "input": {
+                "path": "List.md",
+                "markdown": "- [ ]\n- [ ] \n- [x]    \n",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": []
+        },
+        {
+            "id": "title-internal-whitespace",
+            "input": {
+                "path": "List.md",
+                "markdown": "- [ ] Read  chapter\tseven #Book",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": [
+                {
+                    "line": 0,
+                    "title": "Read chapter seven",
+                    "tags": ["Book"],
+                    "due": null,
+                    "done": false,
+                    "completedAt": null,
+                    "autoComplete": false,
+                    "subtasks": []
+                }
+            ]
+        },
+        {
+            "id": "title-only-metadata",
+            "input": {
+                "path": "List.md",
+                "markdown": "- [ ] #Inbox\n- [ ] @due(2026-03-26)\n- [x] #Done ^ref",
+                "fileDate": null,
+                "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+            },
+            "tasks": []
+        }
+    ]
+}

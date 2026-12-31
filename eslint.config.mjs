@@ -5,7 +5,7 @@ export default defineConfig([
     globalIgnores(['dist/', 'coverage/', 'main.js', 'tsconfig.json', 'package.json', 'package-lock.json']),
     ...obsidianmd.configs.recommended,
     {
-        files: ['build.mjs'],
+        files: ['build.mjs', 'scripts/elm-reference/*.{mjs,ts}', 'tests/compatibility/*.ts'],
         rules: {
             'obsidianmd/no-nodejs-modules': ['error', { isDesktopOnly: true }],
         },

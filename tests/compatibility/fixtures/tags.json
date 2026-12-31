@@ -1,0 +1,93 @@
+[
+    {
+        "id": "tag-plus-signs",
+        "path": "Tags.md",
+        "markdown": "- [ ] Learn #C++",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "tag-numeric",
+        "path": "Tags.md",
+        "markdown": "- [ ] Check ticket #123 #0042 #support",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "tag-digits-and-letters",
+        "path": "Tags.md",
+        "markdown": "- [ ] Review #123a #v2 #2026/03",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "tag-nested",
+        "path": "Tags.md",
+        "markdown": "- [ ] Sort queue #Team_A/Status/In-Progress #Team_A/Status",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "tag-repeated",
+        "path": "Tags.md",
+        "markdown": "- [ ] Take #work notes #work #work #archive",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "tag-case",
+        "path": "Tags.md",
+        "markdown": "- [ ] Check case #Work #work #WORK #Work",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "tag-unicode",
+        "path": "Cesty/Žilina.md",
+        "markdown": "- [ ] Zarezervovať cestu #Žilina #東京/駅 #café",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "tag-combining-mark",
+        "path": "Tags.md",
+        "markdown": "- [ ] Compare spelling #cafe\u0301 #café",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "tag-emoji",
+        "path": "Tags.md",
+        "markdown": "- [ ] Triage #Status/🔥Active #👩‍💻",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "tag-punctuation",
+        "path": "Tags.md",
+        "markdown": "- [ ] Check #label, then file #later.",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "tag-inline-hash",
+        "path": "Tags.md",
+        "markdown": "- [ ] Try C# and https://example.org/page#section #dev",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "tag-before-title",
+        "path": "Tags.md",
+        "markdown": "- [ ] #first Read #middle notes #last",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "tag-subtask-scope",
+        "path": "Tags.md",
+        "markdown": "- [ ] Parent #A #shared\n  - [ ] First #B #shared\n  - [x] Second #C\n- [ ] Next",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    }
+]

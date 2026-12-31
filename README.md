@@ -7,7 +7,7 @@
 
 CardBoard Neo is an independent TypeScript reimplementation by Jakub Husák, with its own settings and command IDs.
 
-It is based on [CardBoard by roovo](https://github.com/roovo/obsidian-card-board), [version 0.7.9, revision `fe34e81`](https://github.com/roovo/obsidian-card-board/tree/fe34e81163474dc8f12e67a2b720ab0f42e98f7b).
+It is based on [CardBoard by roovo](https://github.com/roovo/obsidian-card-board), [version 0.7.9, revision `fe34e81`](https://github.com/roovo/obsidian-card-board/tree/fe34e81163474dc8f12e67a2b720ab0f42e98f7b). The [compatibility report](COMPATIBILITY_REPORT.md) shows which tasks, tags and dates may appear differently when you switch to Neo.
 
 I chose Effect out of respect for the robustness of the original Elm implementation. Typed errors, explicit handling of side effects, and validation with Effect Schema help me work toward the same standard in TypeScript. Since more developers are familiar with TypeScript, I hope the port will make it easier for a wider community to contribute.
 
@@ -122,6 +122,10 @@ npm run check
 `npm run build` produces `dist/main.js`, `manifest.json`, `styles.css`, and `LICENSE`. Copy the contents of `dist/` into `<vault>/.obsidian/plugins/card-board-neo/` for manual installation.
 
 The compiler runs through the `typescript7` npm alias. `typescript` 6 is installed for the peer dependency of `typescript-eslint`. The `minimatch` override is limited to the old 9.x dependency of `eslint-plugin-n`. These are development tools. The plugin uses Obsidian’s native `ItemView`, `MarkdownRenderer`, `Modal`, `Menu`, and settings components at runtime.
+
+### Parser compatibility
+
+`npm run test:compatibility` compares Neo’s parser with [saved CardBoard 0.7.9 results](tests/compatibility/expected/elm.json). The check runs offline in `npm test` and CI. See the [maintenance guide](tests/compatibility/MAINTENANCE.md) for reference generation, review and report updates.
 
 ### OpenSpec
 

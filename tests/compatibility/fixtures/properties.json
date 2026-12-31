@@ -1,0 +1,77 @@
+[
+    {
+        "id": "properties-list",
+        "path": "Project.md",
+        "markdown": "---\ntags:\n  - Project\n  - team/a\n---\n- [ ] Plan #local\n  - [x] Ask #child",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" },
+        "yaml": { "text": "tags:\n  - Project\n  - team/a", "value": { "tags": ["Project", "team/a"] } }
+    },
+    {
+        "id": "properties-inline",
+        "path": "Project.md",
+        "markdown": "---\ntags: [work, other, work]\n---\n- [ ] Start #work #Now",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" },
+        "yaml": { "text": "tags: [work, other, work]", "value": { "tags": ["work", "other", "work"] } }
+    },
+    {
+        "id": "properties-commas",
+        "path": "Project.md",
+        "markdown": "---\ntags: team, project/alpha\n---\n- [ ] Call",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" },
+        "yaml": { "text": "tags: team, project/alpha", "value": { "tags": "team, project/alpha" } }
+    },
+    {
+        "id": "properties-no-tags",
+        "path": "Project.md",
+        "markdown": "---\ntitle: Test\npriority: 2\n---\n\n# Tasks\n- [ ] Review #work",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" },
+        "yaml": { "text": "title: Test\npriority: 2", "value": { "title": "Test", "priority": 2 } }
+    },
+    {
+        "id": "properties-hash-prefix",
+        "path": "Project.md",
+        "markdown": "---\ntags: ['#Project', work]\n---\n- [ ] Review",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" },
+        "yaml": { "text": "tags: ['#Project', work]", "value": { "tags": ["#Project", "work"] } }
+    },
+    {
+        "id": "properties-yaml-error",
+        "path": "Project.md",
+        "markdown": "---\ntags: [broken\n---\n- [ ] Still visible #local",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" },
+        "yaml": { "text": "tags: [broken", "error": true }
+    },
+    {
+        "id": "properties-yaml-task-example",
+        "path": "Project.md",
+        "markdown": "---\nexample: |\n  - [ ] Example\ntags: [Note]\n---\n- [ ] Only task",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" },
+        "yaml": {
+            "text": "example: |\n  - [ ] Example\ntags: [Note]",
+            "value": { "example": "- [ ] Example\n", "tags": ["Note"] }
+        }
+    },
+    {
+        "id": "properties-leading-blank",
+        "path": "Project.md",
+        "markdown": "\n---\ntags: [Daily]\n---\n- [ ] First line of body\n",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" },
+        "yaml": { "text": "tags: [Daily]", "value": { "tags": ["Daily"] } }
+    },
+    {
+        "id": "properties-crlf",
+        "path": "Project.md",
+        "markdown": "---\r\ntags: [Work]\r\n---\r\n- [ ] Report #release\r\n",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" },
+        "yaml": { "text": "tags: [Work]", "value": { "tags": ["Work"] } }
+    }
+]

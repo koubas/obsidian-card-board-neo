@@ -1,0 +1,24 @@
+[
+    {
+        "id": "plain-task",
+        "path": "Notes/Plain.md",
+        "markdown": "- [ ] Buy apples\n",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "note-without-tasks",
+        "path": "Notes/No tasks.md",
+        "markdown": "# Shopping\r\n\r\n- Apples\r\n",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "parent-with-frontmatter-and-child",
+        "path": "Notes/Release.md",
+        "markdown": "---\ntags: [Release]\n---\n\n- [ ] Prepare release #Parent @due(2026-03-26) @autocomplete(true)\n\t- [x] Write notes #Child @completed(2026-03-25T18:30:00+01:00)\n",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" },
+        "yaml": { "text": "tags: [Release]", "value": { "tags": ["Release"] } }
+    }
+]

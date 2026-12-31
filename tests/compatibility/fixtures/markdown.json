@@ -1,0 +1,86 @@
+[
+    {
+        "id": "link-nested-parentheses",
+        "path": "Examples.md",
+        "markdown": "- [ ] Read [notes #label](https://example.org/a(b(c)d)e) #real",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "link-quoted-title",
+        "path": "Examples.md",
+        "markdown": "- [ ] Read [manual](https://example.org/a\\(b \"title ) #inside text\") #outside",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "link-wiki",
+        "path": "Examples.md",
+        "markdown": "- [ ] Open [[Help#Intro|read #label first]] #help",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "link-reference",
+        "path": "Examples.md",
+        "markdown": "- [ ] Check [sample #literal text][docs] #public\n\n[docs]: https://example.org",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "link-unfinished",
+        "path": "Examples.md",
+        "markdown": "- [ ] Fix [unfinished](https://example.org/path #review",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "code-inline",
+        "path": "Examples.md",
+        "markdown": "- [ ] Explain `use #example @due(2026-03-26) here` #docs",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "code-double-backticks",
+        "path": "Examples.md",
+        "markdown": "- [ ] Document ``a ` #literal ` b`` #docs",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "comment-html",
+        "path": "Examples.md",
+        "markdown": "- [ ] Publish <!-- keep #private here --> #public",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "comment-obsidian",
+        "path": "Examples.md",
+        "markdown": "- [ ] Publish %% keep #private here %% #public",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "comment-html-block",
+        "path": "Examples.md",
+        "markdown": "<!--\n- [ ] Draft #private\n-->\n- [ ] Publish #public",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "comment-obsidian-block",
+        "path": "Examples.md",
+        "markdown": "%%\n- [x] Hidden\n%%\n- [ ] Visible",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "comment-html-adjacent",
+        "path": "Examples.md",
+        "markdown": "- [ ] Ship #todo<!-- private #hidden --> #work",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    }
+]

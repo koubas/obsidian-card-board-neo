@@ -1,0 +1,100 @@
+[
+    {
+        "id": "due-inherited",
+        "path": "Daily/2026-03-26.md",
+        "markdown": "- [ ] Parent\n  - [ ] Child\n  - [ ] Later @due(2026-04-02)",
+        "fileDate": "2026-03-26",
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "due-none",
+        "path": "Daily/2026-03-26.md",
+        "markdown": "- [ ] Someday @due(none)\n  - [ ] Inherit\n  - [ ] Suppress @due(none)",
+        "fileDate": "2026-03-26",
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "due-override",
+        "path": "Daily/2026-03-26.md",
+        "markdown": "- [ ] File report @due(2026-04-01) ^report",
+        "fileDate": "2026-03-26",
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "due-punctuation",
+        "path": "Dates.md",
+        "markdown": "- [ ] Ship @due(2026-03-26).",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "due-dataview",
+        "path": "Dates.md",
+        "markdown": "- [ ] Plan [due:: 2026-03-26] #work",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "due-tasks",
+        "path": "Dates.md",
+        "markdown": "- [ ] Pay bill 📅 2026-03-26",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "due-leap-day",
+        "path": "Dates.md",
+        "markdown": "- [ ] Leap year @due(2028-02-29)",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "due-invalid-day",
+        "path": "Daily/2026-02-28.md",
+        "markdown": "- [ ] Check date @due(2026-02-29)",
+        "fileDate": "2026-02-28",
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "due-invalid-month",
+        "path": "Dates.md",
+        "markdown": "- [ ] Check [due:: 2026-13-01]\n- [ ] Fix 📅 2026-04-31",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "due-mixed",
+        "path": "Daily/2026-03-26.md",
+        "markdown": "- [ ] Reschedule @due(2026-04-01) [due:: 2026-04-03] 📅 2026-04-07 #work",
+        "fileDate": "2026-03-26",
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "due-last-none",
+        "path": "Daily/2026-03-26.md",
+        "markdown": "- [ ] Clear 📅 2026-04-07 @due(none)",
+        "fileDate": "2026-03-26",
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "due-compact-dataview",
+        "path": "Dates.md",
+        "markdown": "- [ ] Send [due::2026-03-26]",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "due-compact-emoji",
+        "path": "Dates.md",
+        "markdown": "- [ ] Post 📅2026-03-26",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    },
+    {
+        "id": "due-scheduled",
+        "path": "Dates.md",
+        "markdown": "- [ ] Prepare ⏳ 2026-03-24 📅 2026-03-26",
+        "fileDate": null,
+        "dataview": { "tracking": true, "emoji": false, "field": "completion" }
+    }
+]
