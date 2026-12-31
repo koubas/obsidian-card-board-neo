@@ -160,7 +160,16 @@ export function renderCard(parent: HTMLElement, task: Task, ctx: CardContext) {
         confirmAction(
             plugin.app,
             'Delete card?',
-            `Wrap “${task.title}” in <del> tags in ${task.path}? The task text and its subtasks will stay in the note.`,
+            (content) => {
+                const message = content.createEl('p');
+                message.append('Press Delete card to confirm you want to delete “');
+                message.createEl('strong', { text: task.title, attr: { dir: 'auto' } });
+                message.append(
+                    '”. The task and its subtasks will stay in your note. The task line will be enclosed in ',
+                );
+                message.createEl('code', { text: '<del>' });
+                message.append(' tags.');
+            },
             'Delete card',
             () => plugin.request({ type: 'TaskEditRequested', task, edit: { type: 'delete' } }),
         );
