@@ -15,6 +15,10 @@
 - Validate external data with Effect Schema. Map rejected Obsidian promises to tagged failures with `Effect.tryPromise`. Keep Markdown authoritative and check task snapshots inside `Vault.process`.
 - Serialize settings edits and external reloads with the same semaphore. Compute each edit after acquiring the permit and publish it only after a successful write.
 
+## UI
+
+- In dialogs with an action and a Cancel button, place the action first and Cancel last.
+
 ## What to test
 
 Before adding or removing a test, ask: **Could Neo get this wrong while TypeScript passes and Effect works as documented?**

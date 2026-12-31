@@ -48,7 +48,6 @@ export class Dialog extends Modal {
 
     protected actions(label: string, save: () => string | void | Promise<void>, destructive = false) {
         const footer = this.contentEl.createDiv('modal-button-container');
-        new ButtonComponent(footer).setButtonText('Cancel').onClick(() => this.close());
         const submit = new ButtonComponent(footer).setButtonText(label).setCta();
         if (destructive) submit.setDestructive();
         submit.onClick(async () => {
@@ -66,6 +65,7 @@ export class Dialog extends Modal {
                 reportError(error);
             }
         });
+        new ButtonComponent(footer).setButtonText('Cancel').onClick(() => this.close());
         return submit;
     }
 }
@@ -73,14 +73,15 @@ export class Dialog extends Modal {
 export function confirmAction(
     app: App,
     title: string,
-    message: string,
+    message: string | ((content: HTMLElement) => void),
     label: string,
     action: () => void | Promise<void>,
 ) {
     class ConfirmDialog extends Dialog {
         onOpen() {
             this.setTitle(title);
-            this.contentEl.createEl('p', { text: message });
+            if (typeof message === 'string') this.contentEl.createEl('p', { text: message });
+            else message(this.contentEl);
             this.actions(label, action, true);
         }
     }
